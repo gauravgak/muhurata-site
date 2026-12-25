@@ -513,7 +513,5 @@ body.nk-scroll-lock { overflow: hidden !important; position: fixed !important; w
 .rd-plan b { display: block; font-size: 16px; }
 .rd-plan small { display: block; font-size: 13px; line-height: 1.45; color: #d9cbb0; }
 .rd-plan strong { font-size: 20px; color: var(--brass); }
-.rd-plan input, .rd-voice input { accent-color: var(--brass); width: 18px; height: 18px; flex: none; margin: 0; }
+.rd-plan input { accent-color: var(--brass); width: 18px; height: 18px; flex: none; margin: 0; }
 .rd-plan:has(input:checked) { border-color: var(--brass); background: color-mix(in srgb, var(--brass) 9%, transparent); }
-.rd-voice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0 0 14px; font-size: 14px; color: var(--ink); }
-.rd-voice label { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; cursor: pointer; }

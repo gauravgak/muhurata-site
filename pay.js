@@ -1,6 +1,6 @@
 /* Automatic payment for the full report. Load after api.js.
 
-   mhPay.buy(details, button, plan, voice) opens checkout, then shows the download link.
+   mhPay.buy(details, button, plan) opens checkout, then shows the download link.
 
    The order token is kept on this device, so someone who closes the page
    after paying finds their report waiting when they come back. */
@@ -61,13 +61,13 @@
     });
   }
 
-  function buy(d, btn, plan, voice) {
+  function buy(d, btn, plan) {
     var label = btn.querySelector("span") || btn, was = label.textContent;
     btn.disabled = true; label.textContent = "Opening payment\u2026";
     function reset() { btn.disabled = false; label.textContent = was; }
     /* sends the sign-in, so the owner can try test keys on the live site */
     return w.mhApiFetch("/api/pay/order", { body: {
-      name: d.name, dob: d.dob, tob: d.tob, place: d.place, phone: d.phone, plan: plan, voice: voice } })
+      name: d.name, dob: d.dob, tob: d.tob, place: d.place, phone: d.phone, plan: plan } })
       .then(function (o) {
         return loadCheckout().then(function () {
           return new Promise(function (done) {

@@ -1419,10 +1419,6 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       +       '<span><b data-t="year">Your full year</b><small data-d="year">12 months</small>'
       +       '<small>The detailed one: about twice as long, with all 12 months</small></span><strong data-p="year">₹101</strong></label>'
       +   '</div>'
-      +   '<div class="rd-voice" role="radiogroup" aria-label="Writing style"><span>Written in</span>'
-      +     '<label><input type="radio" name="rd-voice" value="plain" checked><span>Simple English</span></label>'
-      +     '<label><input type="radio" name="rd-voice" value="genz"><span>Gen Z style</span></label>'
-      +   '</div>'
       +   '<button class="rd-pdf-btn" id="rd-pdf-btn" type="button">'
       +     '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v13m0 0-4-4m4 4 4-4M5 21h14"/></svg>'
       +     '<span id="rd-pdf-label">Get my report — ₹51</span></button>'
@@ -1522,7 +1518,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         label();
       }).catch(function(){});
       pdfBtn.addEventListener('click', function(){
-        window.mhPay.buy(formData, pdfBtn, picked('rd-plan'), picked('rd-voice'));
+        window.mhPay.buy(formData, pdfBtn, picked('rd-plan'));
       });
     }
 
