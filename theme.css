@@ -499,19 +499,41 @@ body.nk-scroll-lock { overflow: hidden !important; position: fixed !important; w
   input:not([type="checkbox"]):not([type="radio"]), select, textarea, #nk-input, .sw-p input { font-size: 16px !important; }
 }
 
-/* the one thing to buy: solid button, readable words around it */
-.rd-pdf-btn { background: var(--brass) !important; color: #17110a !important; }
-.done .rd-teaser-sample p, .done .rd-pay-note { color: #d9cbb0 !important; font-size: 14px !important; line-height: 1.5 !important; }
-.done .rd-teaser-sample .rd-teaser-sample-label { color: var(--brass) !important; font-size: 11px !important; }
-.done .rd-teaser-sample .rd-teaser-sample-h { font-weight: 700; font-size: 16px !important; }
-.done .rd-teaser-sample { max-height: none; padding-bottom: 14px; }
-.done .rd-pay-note { opacity: 1; padding: 0 12px; }
-.done .rd-teaser-text { margin: 0 0 16px !important; font-size: 15px !important; line-height: 1.55 !important; color: var(--ink) !important; }
-.rd-plans { display: grid; gap: 10px; margin: 14px 0; }
-.rd-plan { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--rule); border-radius: 14px; cursor: pointer; color: var(--ink); }
-.rd-plan > span { flex: 1; min-width: 0; }
-.rd-plan b { display: block; font-size: 16px; }
-.rd-plan small { display: block; font-size: 13px; line-height: 1.45; color: #d9cbb0; }
-.rd-plan strong { font-size: 20px; color: var(--brass); }
-.rd-plan input { accent-color: var(--brass); width: 18px; height: 18px; flex: none; margin: 0; }
-.rd-plan:has(input:checked) { border-color: var(--brass); background: color-mix(in srgb, var(--brass) 9%, transparent); }
+/* ── Choose a report + pay (pay.js / index.html) ─────────────── */
+.done .rd-teaser-text { margin: 0 0 18px !important; font-size: 15px !important; line-height: 1.6 !important; color: color-mix(in srgb, var(--ink) 88%, transparent) !important; }
+.done .rd-teaser-sample { max-height: none !important; padding: 15px 16px !important; border-radius: 12px !important; }
+.done .rd-teaser-sample .rd-teaser-sample-label { color: var(--brass) !important; font-size: 10.5px !important; letter-spacing: 1.4px !important; }
+.done .rd-teaser-sample .rd-teaser-sample-h { font-family: var(--font-heading) !important; font-weight: 700 !important; font-size: 16px !important; margin: 4px 0 6px !important; }
+.done .rd-teaser-sample .rd-teaser-sample-text { color: #cdbf9f !important; font-size: 14px !important; line-height: 1.6 !important; }
+
+/* the two report cards: roomy, with the price sitting on its own */
+.rd-plans { display: grid; gap: 12px; margin: 20px 0; }
+.rd-plan {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 18px; border: 1.5px solid var(--rule); border-radius: 16px;
+  cursor: pointer; color: var(--ink); transition: border-color .15s, background .15s;
+}
+.rd-plan:hover { border-color: color-mix(in srgb, var(--brass) 55%, var(--rule)); }
+.rd-plan > span { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.rd-plan b { font-family: var(--font-heading); font-weight: 700; font-size: 16.5px; line-height: 1.25; letter-spacing: .1px; }
+.rd-plan small { font-size: 13px; line-height: 1.5; color: #b7a884; }
+.rd-plan strong { flex: none; font-family: var(--font-heading); font-weight: 700; font-size: 23px; color: var(--brass); letter-spacing: .3px; }
+/* a custom radio dot, so it matches the rest of the site */
+.rd-plan input { appearance: none; -webkit-appearance: none; flex: none; margin: 0; width: 20px; height: 20px; border: 2px solid var(--rule); border-radius: 50%; cursor: pointer; transition: border-color .15s; }
+.rd-plan input:checked { border-color: var(--brass); box-shadow: inset 0 0 0 4px var(--brass); }
+.rd-plan:has(input:checked) { border-color: var(--brass); background: color-mix(in srgb, var(--brass) 10%, transparent); }
+
+/* the pay button: fat amber pill, the one clear action */
+.rd-pdf-btn {
+  width: 100% !important; min-height: 56px !important; margin-top: 4px !important;
+  gap: 10px !important; padding: 14px 24px !important;
+  font-family: var(--font-heading) !important; font-weight: 700 !important;
+  font-size: 17px !important; letter-spacing: .2px !important;
+  background: var(--brass) !important; color: #17110a !important;
+  border: 0 !important; border-radius: var(--pill) !important;
+  box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--brass) 70%, transparent) !important;
+  transition: transform .12s, box-shadow .15s, filter .15s !important;
+}
+.rd-pdf-btn:hover { filter: brightness(1.05); box-shadow: 0 14px 36px -10px color-mix(in srgb, var(--brass) 80%, transparent) !important; }
+.rd-pdf-btn:active { transform: translateY(1px); }
+.done .rd-pay-note { opacity: 1 !important; margin: 12px 4px 0 !important; padding: 0 !important; font-size: 13px !important; line-height: 1.55 !important; color: #a89a78 !important; text-align: center !important; }
