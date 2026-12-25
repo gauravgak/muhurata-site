@@ -23,6 +23,23 @@
 
   var SDK = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.74.0/dist/umd/supabase.min.js";
 
+  /* Google and Supabase report a refused sign-in in the address we come back
+     to. Read it now, before supabase-js tidies the address away. */
+  var refused = (function () {
+    var q = new URLSearchParams(w.location.search), h = new URLSearchParams(w.location.hash.slice(1));
+    return q.get("error_description") || h.get("error_description") || q.get("error") || h.get("error") || "";
+  })();
+
+  function tell(text) {
+    var old = document.getElementById("mh-auth-note"); if (old) old.remove();
+    var d = document.createElement("div");
+    d.id = "mh-auth-note"; d.setAttribute("role", "alert");
+    d.style.cssText = "position:fixed;left:12px;right:12px;top:76px;z-index:600;max-width:460px;margin:0 auto;padding:14px 16px;" +
+      "border:1px solid #f4b52e;border-radius:12px;background:#1c1813;color:#f6efe1;font:15px/1.45 system-ui,sans-serif;cursor:pointer";
+    d.textContent = text; d.onclick = function () { d.remove(); };
+    document.body.appendChild(d);
+  }
+
   function loadSdk() {
     if (w.supabase) return Promise.resolve();
     return new Promise(function (done) {
@@ -174,8 +191,13 @@
     },
     signInGoogle: async function () {
       await ready;
-      if (!client) { alert("Sign-in isn't configured yet."); return; }
-      return client.auth.signInWithOAuth({
+      if (!client) {
+        // the sign-in code didn't load the first time: try once more
+        await loadSdk();
+        client = make();
+      }
+      if (!client) { tell("Sign-in couldn't load. Check your connection or ad blocker, then refresh the page."); return; }
+      var res = await client.auth.signInWithOAuth({
         provider: "google",
         options: {
           redirectTo: w.location.origin + w.location.pathname,
@@ -183,6 +205,8 @@
           queryParams: { prompt: "select_account" },
         },
       });
+      if (res && res.error) tell("Sign-in didn't start: " + res.error.message);
+      return res;
     },
     /* name / email / avatar for the account menu, from Google's claims */
     profile: function () {
@@ -208,5 +232,8 @@
     else w.mhAuth.signInGoogle();
   });
 
-  document.addEventListener("DOMContentLoaded", function () { syncButtons(); renderAccounts(); });
+  document.addEventListener("DOMContentLoaded", function () {
+    syncButtons(); renderAccounts();
+    if (refused) tell("Sign-in didn't finish: " + refused);
+  });
 })(window);
