@@ -681,3 +681,129 @@ body.nk-scroll-lock { overflow: hidden !important; position: fixed !important; w
   /* the floating "Naksha" word sat on top of the form; the button alone is enough */
   .nk-fab::after { display: none !important; }
 }
+
+/* ═══ Wizard mode: the wand in the top bar ═══════════════════════════ */
+.mh-wand {
+  height: 40px; padding: 0 14px; border-radius: 999px; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; flex: none;
+  background: transparent; border: 1px solid var(--rule); color: var(--brass); font: inherit; font-size: 14px; font-weight: 600;
+}
+.mh-wand:hover { border-color: var(--brass); }
+@media (max-width: 480px) { .mh-wand { width: 40px; padding: 0; justify-content: center; border-color: var(--brass); } .mh-wand .lbl { display: none; } }
+.wz-spark {
+  position: fixed; z-index: 3000; pointer-events: none; font-style: normal; font-size: 15px; line-height: 1;
+  color: #f4b52e; text-shadow: 0 0 8px #ffd15e; transform: translate(-50%, -50%);
+  animation: wzspark 1s cubic-bezier(.2,.7,.3,1) forwards;
+}
+@keyframes wzspark {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.4); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1) rotate(90deg); }
+}
+html { transition: background-color .4s ease; }
+
+/* parchment, ink and gold leaf */
+html[data-mode="wizard"]:root {
+  --wall:       #ecdcb6;
+  --wall-lit:   #f6ead0;
+  --wall-shade: #e2cd9f;
+  --ink:      #2e1f12;
+  --teak:     #24170b;
+  --teak-dk:  #1e1309;
+  --rule:     color-mix(in srgb, #5a3d1c 28%, transparent);
+  --brass:    #8f5f12;     /* gold-leaf ink: readable as text on parchment */
+  --brass-lt: #b07a1e;
+  --marigold: #8f5f12;
+  --oxide:    #8f5f12;
+  --oxide-dk: #6e480c;
+  --kumkum:   #7c2a1c;     /* wax-seal oxblood, used sparingly */
+  --shadow-sm: 0 2px 8px rgba(70,45,15,.15);
+  --shadow-md: 0 10px 28px rgba(70,45,15,.2);
+  --shadow-lg: 0 22px 54px rgba(70,45,15,.25);
+  --glow: 0 0 30px -10px rgba(143,95,18,.5);
+  --font-heading: "Cinzel", "Trajan Pro", Georgia, serif;
+  --font-body:    "EB Garamond", Garamond, Georgia, "Times New Roman", serif;
+  color-scheme: light;
+}
+html[data-mode="wizard"] body {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .08 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(120% 80% at 50% 0%, #f5e8c9 0%, transparent 60%),
+    radial-gradient(140% 120% at 50% 120%, #d4b97f 0%, transparent 55%),
+    #ecdcb6 !important;
+  font-size: 1.06em;
+}
+html[data-mode="wizard"] .room {
+  background: radial-gradient(70% 50% at 78% -5%, rgba(176,122,30,.16), transparent 70%) !important;
+}
+html[data-mode="wizard"] h1,
+html[data-mode="wizard"] h2,
+html[data-mode="wizard"] h3,
+html[data-mode="wizard"] .brand, html[data-mode="wizard"] .mh-brand, html[data-mode="wizard"] .mh-title {
+  font-family: var(--font-heading); letter-spacing: .01em; font-weight: 700; color: var(--teak-dk);
+}
+html[data-mode="wizard"] h1 { letter-spacing: 0; line-height: 1.08; text-shadow: 0 1px 0 rgba(255,248,225,.6); }
+html[data-mode="wizard"] p, html[data-mode="wizard"] li { line-height: 1.55; }
+
+/* top bar: a strip of older vellum */
+html[data-mode="wizard"] .mh-nav {
+  background: color-mix(in srgb, #e6d2a6 88%, transparent);
+  border-bottom: 1px solid rgba(90,61,28,.35);
+  box-shadow: 0 1px 0 rgba(255,248,225,.5) inset;
+}
+html[data-mode="wizard"] .mh-nav-links a { color: #4a3218; }
+
+/* gold-leaf buttons with a dark ink label */
+html[data-mode="wizard"] .mh-pill:not(.ghost),
+html[data-mode="wizard"] .go, html[data-mode="wizard"] button.go, html[data-mode="wizard"] .wa-btn,
+html[data-mode="wizard"] .rd-pdf-btn, html[data-mode="wizard"] .rd-cta-early, html[data-mode="wizard"] .wp-done,
+html[data-mode="wizard"] .sc-share, html[data-mode="wizard"] .nk-send, html[data-mode="wizard"] .chip.on,
+html[data-mode="wizard"] .per.is-on, html[data-mode="wizard"] .per.on,
+html[data-mode="wizard"] .ct-tab.is-on, html[data-mode="wizard"] .ct-tab.on, html[data-mode="wizard"] .pred-tab.is-on,
+html[data-mode="wizard"] .sc-go, html[data-mode="wizard"] .mh-f-card {
+  background: linear-gradient(180deg, #e8c46a 0%, #c99632 55%, #a8761d 100%) !important;
+  color: #26170a !important;
+  border: 1px solid #7a5212 !important;
+  box-shadow: 0 1px 0 rgba(255,244,210,.7) inset, 0 4px 12px -4px rgba(90,55,10,.45) !important;
+  text-shadow: 0 1px 0 rgba(255,236,180,.5);
+}
+html[data-mode="wizard"] .mh-music, html[data-mode="wizard"] .mh-wand,
+html[data-mode="wizard"] .mh-pill.ghost { border-color: rgba(122,82,18,.55); color: #6e480c; }
+html[data-mode="wizard"] .mh-wand[aria-pressed="true"] { background: #2e1f12; color: #f0d48a; border-color: #2e1f12; }
+
+/* cards and inputs: lighter vellum panels with an inked edge */
+html[data-mode="wizard"] .card, html[data-mode="wizard"] .svc-card, html[data-mode="wizard"] .form-card,
+html[data-mode="wizard"] .rd, html[data-mode="wizard"] .soon-card, html[data-mode="wizard"] .mh-card {
+  background: linear-gradient(180deg, rgba(250,241,219,.92), rgba(243,229,197,.92)) !important;
+  border: 1px solid rgba(90,61,28,.3) !important;
+  box-shadow: 0 1px 0 rgba(255,250,232,.8) inset, var(--shadow-md) !important;
+}
+html[data-mode="wizard"] input, html[data-mode="wizard"] select, html[data-mode="wizard"] textarea,
+html[data-mode="wizard"] .wp-trigger, html[data-mode="wizard"] .field input, html[data-mode="wizard"] .field select {
+  background: #fbf3df !important; color: #2e1f12 !important;
+  border: 1px solid rgba(90,61,28,.4) !important; font-family: var(--font-body);
+}
+html[data-mode="wizard"] input::placeholder, html[data-mode="wizard"] textarea::placeholder { color: #8a7352; }
+html[data-mode="wizard"] .hint, html[data-mode="wizard"] .fine, html[data-mode="wizard"] .lede,
+html[data-mode="wizard"] .mh-sub, html[data-mode="wizard"] footer { color: #5c4428 !important; }
+
+/* the friend banner and the match form, in parchment */
+html[data-mode="wizard"] .mh-friend { background: linear-gradient(160deg, #f6ead0, #e9d3a4) !important; border-color: rgba(122,82,18,.45) !important; }
+html[data-mode="wizard"] .mh-friend b { color: #24170b; }
+html[data-mode="wizard"] .mh-friend p, html[data-mode="wizard"] .mh-friend span { color: #4a3218; }
+html[data-mode="wizard"] .mh-f-match { color: #7c2a1c !important; border-color: rgba(124,42,28,.5) !important; }
+html[data-mode="wizard"] .sc-sheet, html[data-mode="wizard"] .sc-form { background: #f4e6c6 !important; color: #2e1f12; }
+html[data-mode="wizard"] .sc-form label { color: #2e1f12; }
+html[data-mode="wizard"] .sc-err { color: #7c2a1c; }
+
+/* the dark toasts, paybar and sheets: keep them as ink-dark parchment cards */
+html[data-mode="wizard"] .wp-overlay .wp-sheet { background: #f4e6c6 !important; color: #2e1f12 !important; }
+
+html[data-mode="wizard"] .nk-msg.nk-user { background: #3a2716 !important; color: #f6e8c6 !important; }
+html[data-mode="wizard"] .nk-panel { background: #f4e6c6 !important; color: #2e1f12; }
+html[data-mode="wizard"] .nk-msg:not(.nk-user) { background: #e8d4a6 !important; color: #2e1f12 !important; }
+html[data-mode="wizard"] #nk-input, html[data-mode="wizard"] .nk-input-row input, html[data-mode="wizard"] .nk-input-row textarea { background: #fbf3df !important; color: #2e1f12 !important; }
+html[data-mode="wizard"] .nk-chip { background: #fbf3df !important; color: #4a3218 !important; border-color: rgba(90,61,28,.35) !important; }
+html[data-mode="wizard"] .mh-title { color: #2e1f12 !important; text-shadow: 0 1px 0 rgba(255,248,225,.6) !important; background: none !important; -webkit-text-fill-color: currentColor !important; }
+html[data-mode="wizard"] .nk-fab { background: #2e1f12 !important; color: #f0d48a !important; }
+html[data-mode="wizard"] .rd-teaser-sample-text { color: #5c4428 !important; opacity: 1 !important; }
+html[data-mode="wizard"] .rd-plan .rd-p-detail, html[data-mode="wizard"] .rd-pay-note { color: #5c4428 !important; }
