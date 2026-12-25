@@ -482,3 +482,9 @@ body.nk-scroll-lock { overflow: hidden !important; position: fixed !important; w
 .sw-tbl td.num, .sw-tbl th:nth-child(3) { white-space: nowrap; }
 .sw-tbl tr.is-best td { background: color-mix(in srgb, var(--brass) 14%, transparent); font-weight: 700; }
 .sw-tbl tr.is-best td:first-child { box-shadow: inset 3px 0 0 var(--brass); }
+
+/* iPhones zoom the whole page into any field with text under 16px, which
+   pushed Naksha's Send button off the right edge. Keep this last. */
+@media (hover: none), (max-width: 860px) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea, #nk-input, .sw-p input { font-size: 16px !important; }
+}
