@@ -286,7 +286,7 @@ with it. It is written to be read, not to be skipped.</p>
 <ul>
   <li>Your name.</li>
   <li>Your date, time and place of birth.</li>
-  <li>Your WhatsApp number.</li>
+  <li>Your phone number.</li>
   <li>Whether you asked us to message you.</li>
 </ul>
 <p>That is all. We do not collect your address, your email, or anything you have
@@ -307,9 +307,14 @@ to send the reading you asked for. Your name is used to address it.</p>
 your chart or show it to anyone else.</p>
 
 <h2>Who else sees it</h2>
-<p>Two services process data on our behalf: Formspree, which receives form
-submissions, and Meta, which delivers WhatsApp messages. Both are bound by their own
-terms. Chart calculations happen on our own server and are not sent anywhere else.</p>
+<p>These services process data on our behalf, each under its own terms:</p>
+<ul>
+  <li>Razorpay takes payments. It receives your name, phone number and payment details. We never see your card or bank details.</li>
+  <li>Google and Supabase handle sign-in and store your account.</li>
+  <li>AI providers write the report and Naksha's replies. They receive your first name, your chart positions, your age group for a report, and whatever you type to Naksha.</li>
+  <li>Formspree receives form submissions, and Meta delivers WhatsApp messages when we send them.</li>
+</ul>
+<p>Chart calculations happen on our own server.</p>
 
 <h2>How long we keep it</h2>
 <p>Charts are cached so that a repeat request does not recalculate from scratch. If you

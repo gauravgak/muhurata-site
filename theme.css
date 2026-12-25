@@ -498,3 +498,20 @@ body.nk-scroll-lock { overflow: hidden !important; position: fixed !important; w
 @media (hover: none), (max-width: 860px) {
   input:not([type="checkbox"]):not([type="radio"]), select, textarea, #nk-input, .sw-p input { font-size: 16px !important; }
 }
+
+/* the one thing to buy: solid button, readable words around it */
+.rd-pdf-btn { background: var(--brass) !important; color: #17110a !important; }
+.done .rd-teaser-sample p, .done .rd-pay-note { color: #d9cbb0 !important; font-size: 14px !important; line-height: 1.5 !important; }
+.done .rd-teaser-sample .rd-teaser-sample-label { color: var(--brass) !important; font-size: 11px !important; }
+.done .rd-teaser-sample .rd-teaser-sample-h { font-weight: 700; font-size: 16px !important; }
+.done .rd-teaser-sample { max-height: none; padding-bottom: 14px; }
+.done .rd-pay-note { opacity: 1; padding: 0 12px; }
+.done .rd-teaser-text { margin: 0 0 16px !important; font-size: 15px !important; line-height: 1.55 !important; color: var(--ink) !important; }
+.rd-plans { display: grid; gap: 10px; margin: 14px 0; }
+.rd-plan { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--rule); border-radius: 14px; cursor: pointer; color: var(--ink); }
+.rd-plan > span { flex: 1; min-width: 0; }
+.rd-plan b { display: block; font-size: 16px; }
+.rd-plan small { display: block; font-size: 13px; line-height: 1.45; color: #d9cbb0; }
+.rd-plan strong { font-size: 20px; color: var(--brass); }
+.rd-plan input { accent-color: var(--brass); width: 18px; height: 18px; flex: none; margin: 0; }
+.rd-plan:has(input:checked) { border-color: var(--brass); background: color-mix(in srgb, var(--brass) 9%, transparent); }
