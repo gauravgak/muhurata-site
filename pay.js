@@ -65,7 +65,8 @@
     var label = btn.querySelector("span") || btn, was = label.textContent;
     btn.disabled = true; label.textContent = "Opening payment\u2026";
     function reset() { btn.disabled = false; label.textContent = was; }
-    return w.mhApiFetch("/api/pay/order", { anon: true, body: {
+    /* sends the sign-in, so the owner can try test keys on the live site */
+    return w.mhApiFetch("/api/pay/order", { body: {
       name: d.name, dob: d.dob, tob: d.tob, place: d.place, phone: d.phone } })
       .then(function (o) {
         return loadCheckout().then(function () {
