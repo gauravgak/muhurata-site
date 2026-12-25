@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kundli — Muhurata</title>
 <link rel="icon" href="muhurata-lotus.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://muhurata-api.onrender.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <script src="config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.74.0/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
+<link rel="preload" as="script" crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.74.0/dist/umd/supabase.min.js">
 <script src="auth.js"></script>
 <script src="api.js"></script>
 <script src="profile.js"></script>
@@ -143,10 +144,9 @@ header{padding:22px 0 4px;position:relative;text-align:center}
 
 /* pointer glow trail */
 #glow-trail{position:fixed;top:0;left:0;width:280px;height:280px;pointer-events:none;z-index:9999;
-  border-radius:50%;transform:translate(-50%,-50%);opacity:0;transition:opacity .4s ease;
-  background:radial-gradient(circle,rgba(233,166,59,.28),rgba(216,180,87,.10) 40%,transparent 70%);
-  mix-blend-mode:screen}
-[data-theme="dark"] #glow-trail{mix-blend-mode:screen;
+  border-radius:50%;transform:translate(-50%,-50%);opacity:0;transition:opacity .4s ease;will-change:transform;
+  background:radial-gradient(circle,rgba(233,166,59,.28),rgba(216,180,87,.10) 40%,transparent 70%)}
+[data-theme="dark"] #glow-trail{
   background:radial-gradient(circle,rgba(233,166,59,.28),rgba(216,180,87,.10) 40%,transparent 70%)}
 @media (hover:none){#glow-trail{width:200px;height:200px}}
 
@@ -280,7 +280,7 @@ header *{position:relative;z-index:1}
     var tx=0,ty=0,cx=0,cy=0,active=false,raf=null;
     function loop(){
       cx+=(tx-cx)*0.18; cy+=(ty-cy)*0.18;
-      g.style.left=cx+'px'; g.style.top=cy+'px';
+      g.style.transform='translate3d('+cx.toFixed(1)+'px,'+cy.toFixed(1)+'px,0) translate(-50%,-50%)';
       if(Math.abs(tx-cx)>0.5||Math.abs(ty-cy)>0.5){ raf=requestAnimationFrame(loop); } else { raf=null; }
     }
     function move(x,y){ tx=x; ty=y; if(!active){active=true;g.style.opacity='1';} if(!raf) raf=requestAnimationFrame(loop); }
@@ -491,15 +491,16 @@ header *{position:relative;z-index:1}
     });
     loadPrediction(PRED_SECTIONS[0][0]);
   }
-  var predCache={};
+  var predCache={}, predOpen='';
   function loadPrediction(section){
-    var body=$('pred-body');
+    var body=$('pred-body'); predOpen=section;
     if(predCache[section]){ body.textContent=predCache[section]; return; }
     body.innerHTML='<span class="pred-loading">Reading your chart…</span>';
     /* /api/predictions spends LLM tokens, so it needs a signed-in account. */
     window.mhApiFetch(API_BASE+'/api/predictions',{ body:{name:formData.name,dob:formData.dob,tob:formData.tob,place:formData.place,section:section} })
-      .then(function(j){ predCache[section]=j.text; body.textContent=j.text; })
+      .then(function(j){ predCache[section]=j.text; if(predOpen===section) body.textContent=j.text; })
       .catch(function(e){
+        if(predOpen!==section) return;   /* they've moved to another section */
         if(e && e.code==='unauthorized'){
           body.innerHTML='<span class="err">Sign in to read the long-form sections. </span>';
           var b=document.createElement('button'); b.className='pt-btn'; b.textContent='Sign in with Google';
@@ -512,13 +513,32 @@ header *{position:relative;z-index:1}
   }
 
   // ---------- load ----------
+  /* Reaching for the button starts the sum, so it is usually ready when the
+     click lands. The same details are never asked for twice. */
+  var early={};
+  function compute(fd){
+    var k=JSON.stringify(fd);
+    if(early.k!==k){
+      var mine=early={k:k, p:window.mhApiFetch('/api/full-kundli',{anon:true, body:fd,
+        onRetry:function(){ if($('f-go').disabled) $('f-go').textContent='Waking the server…'; }})};
+      mine.p.catch(function(){ if(early===mine) early={}; });
+    }
+    return early.p;
+  }
+  function details(){
+    return {name:$('f-name').value.trim(),dob:$('f-dob').value,tob:$('f-tob').value,place:$('f-pob').value.trim()};
+  }
+  ['pointerenter','pointerdown','focus'].forEach(function(ev){
+    $('f-go').addEventListener(ev,function(){
+      var fd=details();
+      if(fd.name&&fd.dob&&fd.tob&&fd.place.length>1) compute(fd).catch(function(){});
+    });
+  });
   function loadKundli(fd){
     formData=fd;
     $('f-go').innerHTML='<span class="spin"></span>Generating…';
     $('f-go').disabled=true; $('f-err').classList.add('hide');
-    fetch(API_BASE+'/api/full-kundli',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(fd)})
-      .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.detail||'Could not generate the chart.'); return j; }); })
+    compute(fd)
       .then(function(d){
         DATA=d; renderedTabs={};
         try{
@@ -544,7 +564,7 @@ header *{position:relative;z-index:1}
   }
 
   $('f-go').onclick=function(){
-    var fd={name:$('f-name').value.trim(),dob:$('f-dob').value,tob:$('f-tob').value,place:$('f-pob').value.trim()};
+    var fd=details();
     if(!fd.name||!fd.dob||!fd.tob||!fd.place){ $('f-err').textContent='Please fill in every field.'; $('f-err').classList.remove('hide'); return; }
     if(window.mhSaveProfile) window.mhSaveProfile(fd);
     loadKundli(fd);
@@ -702,6 +722,9 @@ header *{position:relative;z-index:1}
   function addBotMsg(t){ var d=document.createElement('div');d.className='nk-msg nk-bot';d.innerHTML='<p>'+esc(t)+'</p>';body.appendChild(d);scrollBottom();return d; }
   function addTyping(){ var d=document.createElement('div');d.className='nk-msg nk-typing';d.innerHTML='<span class="nk-dots"><i></i><i></i><i></i></span>';body.appendChild(d);scrollBottom();return d; }
 
+  /* the server reads the open tab's own numbers, so "explain this" works */
+  function openTab(){ var p=document.querySelector('.panel.on'); return p ? p.id.replace('panel-','') : null; }
+
   function getContextChips(){
     var active=document.querySelector('.tab.on');
     var tab=active?active.textContent.trim().toLowerCase():'';
@@ -758,7 +781,7 @@ header *{position:relative;z-index:1}
     history.push({role:'user',content:text});input.value='';sendBtn.disabled=true;
     var typing=addTyping();
     window.mhApiFetch(BASE+'/api/naksha/chat',{
-      body:{ messages:history, context: window.__mhPageContext || null },
+      body:{ messages:history, context: window.__mhPageContext ? Object.assign({}, window.__mhPageContext, {tab: openTab()}) : null },
       onRetry: function(){ if(typing){ typing.className='nk-msg nk-bot'; typing.innerHTML='<p>Waking the server up — the free tier is slow on the first request. Hang on…</p>'; scrollBottom(); } }
     })
       .then(function(d){

@@ -108,6 +108,10 @@
     return e;
   }
 
+  /* Wake a sleeping server while the visitor is still reading or typing,
+     not after they press the button. */
+  try { fetch(((w.MH_CONFIG || {}).API_BASE || "") + "/api/health").catch(function () {}); } catch (e) {}
+
   w.mhApiFetch = mhApiFetch;
   w.MH_ERR = FRIENDLY;
 })(window);

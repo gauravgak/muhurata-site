@@ -1,5 +1,6 @@
 /* Muhurata auth — Supabase (Google sign-in), no build step.
-   Loads after config.js and the supabase-js UMD bundle.
+   Loads after config.js. Fetches the supabase-js bundle itself, in the
+   background, so a slow CDN never holds up the page.
 
    Exposes window.mhAuth:
      .ready         Promise that resolves once the session is known
@@ -19,6 +20,18 @@
   var listeners = [];
   var _user = null;
   var client = null;
+
+  var SDK = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.74.0/dist/umd/supabase.min.js";
+
+  function loadSdk() {
+    if (w.supabase) return Promise.resolve();
+    return new Promise(function (done) {
+      var s = document.createElement("script");
+      s.src = SDK; s.crossOrigin = "anonymous";
+      s.onload = s.onerror = function () { done(); };   // make() copes if it failed
+      document.head.appendChild(s);
+    });
+  }
 
   function make() {
     if (!w.supabase || !cfg.SUPABASE_URL || cfg.SUPABASE_ANON_KEY === "REPLACE_WITH_SUPABASE_ANON_KEY") {
@@ -134,6 +147,7 @@
       syncButtons();
       return;
     }
+    await loadSdk();
     client = make();
     if (!client) { syncButtons(); return; }
     try {
@@ -151,13 +165,15 @@
     ready: ready,
     user: function () { return _user; },
     token: async function () {
+      await ready;   // a call made during page load must still carry the token
       if (!client) return null;
       try {
         var res = await client.auth.getSession();
         return (res.data && res.data.session && res.data.session.access_token) || null;
       } catch (e) { return null; }
     },
-    signInGoogle: function () {
+    signInGoogle: async function () {
+      await ready;
       if (!client) { alert("Sign-in isn't configured yet."); return; }
       return client.auth.signInWithOAuth({
         provider: "google",
