@@ -1376,6 +1376,10 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       + '<span>Moon</span><b>'+withEn(d.moon_sign)+'</b>'
       + '<span>Nakshatra</span><b>'+esc(d.birth_nakshatra)+'</b></div>'
       + '<p class="rd-summary">'+esc(r.summary)+'</p>'
+      + '<button class="rd-cta-early" type="button">'
+      +   '<span>Unlock your full report</span>'
+      +   '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+      + '</button>'
       + '<h3>Your personality</h3><p>'+esc(r.lagna)+'</p>'
       + '<h3>Work and health</h3><p>'+esc(r.health)+'</p>'
       + (r.watch ? '<h3>Things to watch</h3><p>'+esc(r.watch)+'</p>' : '')
@@ -1519,6 +1523,39 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       pdfBtn.addEventListener('click', function(){
         window.mhPay.buy(formData, pdfBtn, picked('rd-plan'));
       });
+
+      /* Keep "buy" in sight. The full panel sits far below the chart on a
+         phone, so a bright button under the summary and a sticky bar both
+         jump to it. */
+      var actions = box.querySelector('.rd-actions');
+      function goPanel(){
+        actions.scrollIntoView({behavior:'smooth', block:'center'});
+        pdfBtn.classList.remove('rd-pulse'); void pdfBtn.offsetWidth; pdfBtn.classList.add('rd-pulse');
+      }
+      var early = box.querySelector('.rd-cta-early');
+      if(early) early.addEventListener('click', goPanel);
+
+      var old = document.getElementById('rd-sticky'); if(old) old.remove();
+      var sticky = document.createElement('button');
+      sticky.id = 'rd-sticky'; sticky.type = 'button';
+      sticky.innerHTML = '<span>Unlock your full report</span><b id="rd-sticky-price">\u20b951</b>';
+      document.body.appendChild(sticky);
+      sticky.addEventListener('click', goPanel);
+      var syncPrice = function(){
+        var p = box.querySelector('[data-p="'+picked('rd-plan')+'"]');
+        var sp = document.getElementById('rd-sticky-price'); if(p && sp) sp.textContent = p.textContent;
+      };
+      for(var s=0;s<radios.length;s++) radios[s].addEventListener('change', syncPrice);
+      /* hide the sticky bar once the real panel (or the pay status bar) is on
+         screen, so there are never two bars at once */
+      var hide = function(on){ sticky.classList.toggle('is-gone', on); };
+      if('IntersectionObserver' in window){
+        new IntersectionObserver(function(e){ hide(e[0].isIntersecting); }, {threshold:0.4}).observe(actions);
+      }
+      sticky._paybarWatch = setInterval(function(){
+        if(!document.body.contains(sticky)){ clearInterval(sticky._paybarWatch); return; }
+        if(document.querySelector('.mh-paybar')) sticky.remove();
+      }, 500);
     }
 
     var tabs = box.querySelectorAll('.ct-tab');

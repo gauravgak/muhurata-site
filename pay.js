@@ -43,13 +43,34 @@
     bar.appendChild(x);
   }
 
+  /* A little sparkle burst when the report lands — the scroll "opening".
+     Once per page, never on reduced-motion. */
+  var sparkled = false;
+  function sparkle() {
+    if (sparkled || (w.matchMedia && w.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    sparkled = true;
+    var cx = w.innerWidth / 2, cy = bar ? bar.getBoundingClientRect().top : w.innerHeight - 70;
+    for (var i = 0; i < 28; i++) {
+      var s = document.createElement("div");
+      s.className = "rd-spark";
+      var ang = (Math.PI * 2 * i) / 28 + Math.random(), dist = 70 + Math.random() * 150;
+      s.style.left = cx + "px"; s.style.top = cy + "px";
+      s.style.setProperty("--dx", Math.cos(ang) * dist + "px");
+      s.style.setProperty("--dy", (Math.sin(ang) * dist - 40) + "px");
+      s.style.animationDelay = (Math.random() * 0.12) + "s";
+      if (i % 3 === 0) { s.style.width = "6px"; s.style.height = "6px"; s.style.opacity = ".85"; }
+      document.body.appendChild(s);
+      setTimeout(function (el) { return function () { el.remove(); }; }(s), 1100);
+    }
+  }
+
   /* justPaid: the buyer has just finished checkout, so say so while we wait
      for confirmation. Otherwise stay silent unless there's something paid. */
   function follow(o, justPaid, tries) {
     clearTimeout(timer);
     tries = tries || 0;
     w.mhApiFetch("/api/pay/order/" + encodeURIComponent(o.order), { anon: true }).then(function (s) {
-      if (s.ready) { show("Your full report is ready.", o.order); return; }
+      if (s.ready) { show("Your full report is ready.", o.order); sparkle(); return; }
       if (s.paid) show("Payment received. Writing your report, this can take a few minutes\u2026");
       else if (!justPaid) return;
       else if (tries > 20) { show("Your bank is still confirming the payment. Come back to this page later and your report will be here."); return; }
