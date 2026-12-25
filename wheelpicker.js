@@ -25,6 +25,7 @@
   function mount() {
     if (overlay.parentNode) return;
     document.body.appendChild(overlay);
+    document.body.appendChild(hap);
     doneBtn.addEventListener("click", commit);
     overlay.addEventListener("click", function (e) { if (e.target === overlay) commit(); });
   }
@@ -41,6 +42,38 @@
 
   var state = {}, cols = {}, colMeta = {}, kind = null, curTrigger = null, curHidden = null;
   var settleT = {};
+
+  /* A tick each time a new value crosses the centre line: a soft click, a
+     buzz on Android, and the "switch" haptic on iPhone (iOS 18+), the only
+     haptic Safari lets a web page make. */
+  var lastIdx = {}, quietUntil = 0, lastTick = 0, actx = null;
+  var hap = document.createElement("label"), hapIn = document.createElement("input");
+  hapIn.type = "checkbox"; hapIn.setAttribute("switch", ""); hapIn.tabIndex = -1;
+  hap.setAttribute("aria-hidden", "true");
+  hap.style.cssText = "position:fixed;left:-200px;top:0;opacity:0;pointer-events:none";
+  hap.appendChild(hapIn);
+  function sound() {
+    if (!actx) return;
+    var t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+    o.type = "triangle"; o.frequency.setValueAtTime(2400, t); o.frequency.exponentialRampToValueAtTime(900, t + 0.02);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.035);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.04);
+  }
+  function tick() {
+    var now = Date.now();
+    if (now < quietUntil || now - lastTick < 28) return;
+    lastTick = now;
+    try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {}
+    try { hap.click(); } catch (e) {}
+    try { sound(); } catch (e) {}
+  }
+  function wakeAudio() {
+    try {
+      if (!actx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) actx = new AC(); }
+      if (actx && actx.state === "suspended") actx.resume();
+    } catch (e) {}
+  }
 
   function makeCol(key) {
     var col = document.createElement("div");
@@ -67,6 +100,8 @@
     var startIndex = circular ? n + selIndex : selIndex;
     col._items = full;
     markSelByIndex(key, startIndex);
+    lastIdx[key] = startIndex;
+    quietUntil = Date.now() + 250;     // setting the start position isn't a tick
     void col.offsetHeight;
     col.scrollTop = startIndex * IH;
     requestAnimationFrame(function () {
@@ -88,6 +123,9 @@
   }
 
   function onScroll(key) {
+    var col = cols[key];
+    var raw = Math.max(0, Math.min(col._items.length - 1, Math.round(col.scrollTop / IH)));
+    if (raw !== lastIdx[key]) { lastIdx[key] = raw; markSelByIndex(key, raw); tick(); }
     clearTimeout(settleT[key]);
     settleT[key] = setTimeout(function () { settle(key); }, 110);
   }
@@ -98,7 +136,7 @@
     raw = Math.max(0, Math.min(col._items.length - 1, raw));
     if (meta.circular) {
       var realIdx = mod(raw, meta.n), middleIdx = meta.n + realIdx;
-      if (raw !== middleIdx) { col.scrollTop = middleIdx * IH; }
+      if (raw !== middleIdx) { lastIdx[key] = middleIdx; quietUntil = Date.now() + 80; col.scrollTop = middleIdx * IH; }
       markSelByIndex(key, middleIdx);
     } else {
       if (col.scrollTop !== raw * IH) col.scrollTop = raw * IH;
@@ -147,6 +185,7 @@
   }
 
   function openPicker(trigger) {
+    wakeAudio();                       // browsers allow sound only after a tap
     curTrigger = trigger;
     curHidden = document.getElementById(trigger.getAttribute("data-target"));
     kind = trigger.getAttribute("data-kind");

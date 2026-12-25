@@ -637,3 +637,25 @@ body.nk-scroll-lock { overflow: hidden !important; position: fixed !important; w
 .sc-save { background: transparent; color: var(--brass); border: 1.5px solid var(--brass); }
 .sc-hint { margin: 10px 0 0; font-size: 13px; color: #b9add8; }
 @media (prefers-reduced-motion: reduce) { #sc-ov, .sc-card svg { animation: none; } }
+
+/* ── Place autocomplete (cities.js) ─────────────────────────── */
+.mh-ac { position: fixed; z-index: 1000; display: none; max-height: 300px; overflow-y: auto;
+  background: #1c1813; border: 1px solid color-mix(in srgb, var(--brass) 35%, var(--rule)); border-radius: 14px;
+  box-shadow: 0 18px 44px -12px rgba(0,0,0,.75); padding: 6px; -webkit-overflow-scrolling: touch; }
+.mh-ac.on { display: block; animation: mh-ac-in .14s ease; }
+@keyframes mh-ac-in { from { opacity: 0; transform: translateY(-4px); } }
+.mh-ac-i { display: flex; align-items: baseline; gap: 8px; padding: 11px 12px; border-radius: 10px; cursor: pointer; }
+.mh-ac-i b { font-weight: 600; font-size: 15.5px; color: #f6efe1; }
+.mh-ac-i small { font-size: 13px; color: #a89a78; }
+.mh-ac-i:hover, .mh-ac-i.on { background: color-mix(in srgb, var(--brass) 14%, transparent); }
+.mh-ac-i.on b { color: var(--brass); }
+.ac-list { display: none !important; }     /* the old per-field lists */
+
+/* ── Wheel picker: the centred value reads as a lit, raised row ── */
+.wp-col { -webkit-mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent);
+  mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent); }
+.wp-item { transition: color .1s, font-size .1s, transform .1s !important; }
+.wp-item.is-sel { color: var(--brass) !important; font-size: 21px !important; font-weight: 700 !important; transform: scale(1.04); }
+.wp-hl { background: color-mix(in srgb, var(--brass) 8%, transparent); border-radius: 10px; }
+/* the date/time sheet sits above Naksha's button and every bar */
+.wp-overlay { z-index: 2000 !important; }

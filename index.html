@@ -653,7 +653,7 @@ button.go:disabled{opacity:.65;cursor:default}
   });
 })();
 </script>
-<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="theme.css?v=20261226">
 </head>
 <body>
 <div id="glow-trail"></div>
@@ -1900,7 +1900,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     input.addEventListener('focus', function(){ if(input.value.trim().length) input.dispatchEvent(new Event('input')); });
   }
 
-  ['pob','k-pob','b-pob','g-pob'].forEach(function(id){ wireAutocomplete(id, id+'-ac'); });
+  /* the place fields are handled by cities.js, one dropdown for the whole site */
 
   /* date sanity: HTML min= stops most junk, this catches whatever slips through */
   window.mhValidDate = function(value){
