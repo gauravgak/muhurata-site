@@ -39,3 +39,14 @@
   from = "/admin"
   to = "/admin.html"
   status = 200
+
+# link-preview pages for shared cards (see s/ and m.html)
+[[redirects]]
+  from = "/s/:sign"
+  to = "/s/:sign.html"
+  status = 200
+
+[[redirects]]
+  from = "/m"
+  to = "/m.html"
+  status = 200

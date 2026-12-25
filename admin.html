@@ -176,7 +176,7 @@ summary{cursor:pointer;color:var(--ink2);font-size:13px}
       +'<div class="tile"><div class="k">Free readings</div><div class="v">'+num(t.readings)+'</div><div class="s">Today '+num(today.readings)+'</div></div>'
       +'<div class="tile"><div class="k">Reading \u2192 paid</div><div class="v">'+(t.readings?t.reading_to_paid+'%':'\u2013')+'</div><div class="s">of free readings buy</div></div>'
       +'<div class="tile"><div class="k">Visitors</div><div class="v">'+num(t.visitors)+'</div><div class="s">Today '+num(today.visits)+'</div></div>'
-      +'<div class="tile"><div class="k">Star cards shared</div><div class="v">'+num(t.star_shares)+'</div><div class="s">'+num(t.ref_visits)+' visits from shares</div></div>'
+      +'<div class="tile"><div class="k">Cards shared</div><div class="v">'+num(t.star_shares+(t.match_shares||0))+'</div><div class="s">'+num(t.star_shares)+' star \u00b7 '+num(t.match_shares||0)+' match \u00b7 '+num(t.ref_visits)+' visits back</div></div>'
       +'</div>'
       +'<div class="card"><h2>Where people drop off</h2><p class="sub">'+esc(short(s.from))+' to '+esc(short(s.to))+'</p><div class="fun">'+fun+'</div></div>'
       +'<div class="grid2">'
