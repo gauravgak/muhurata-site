@@ -13,6 +13,7 @@
 <link rel="preload" as="script" crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.74.0/dist/umd/supabase.min.js">
 <script src="auth.js"></script>
 <script src="api.js"></script>
+<script src="recharge.js"></script>
 <script src="track.js"></script>
 <script src="profile.js"></script>
 <script src="people.js"></script>
@@ -231,7 +232,7 @@ header *{position:relative;z-index:1}
   background:#17110a;color:var(--brass,#f4b52e);padding:11px 18px;border-radius:999px;white-space:nowrap}
 </style>
 <script src="wizard.js"></script>
-<link rel="stylesheet" href="theme.css?v=20261227">
+<link rel="stylesheet" href="theme.css?v=20261228">
 </head>
 <body>
 <div id="glow-trail"></div>
@@ -740,13 +741,21 @@ header *{position:relative;z-index:1}
     body.appendChild(row);scrollBottom();
   }
 
-  function setQuota(r){ if(r==null)return; quota.textContent=r>0?r+' free question'+(r===1?'':'s')+' left today':"Today's free questions are used"; }
+  function setQuota(r,c){ if(r==null)return; var p=c>0?c+' paid question'+(c===1?'':'s'):''; quota.textContent=r>0?r+' free question'+(r===1?'':'s')+' left today'+(p?' \u00b7 '+p:''):(p?p+' left':"Today's free questions are used"); }
+  function addRecharge(packs){
+    if(!window.mhRecharge) return;
+    var wrap=document.createElement('div'); wrap.className='nk-msg nk-bot';
+    wrap.appendChild(window.mhRecharge.panel(function(credits){
+      limitReached=false; input.placeholder='Ask Naksha\u2026'; setQuota(0,credits); appendChipRow();
+    }, packs));
+    body.appendChild(wrap); scrollBottom();
+  }
 
   function send(text){
     text=(text||'').trim();if(!text||limitReached)return;
     if(!(window.mhAuth && window.mhAuth.user())){
       addUserMsg(text);
-      addBotMsg("Sign in with Google to chat with me — 5 free questions a day, tied to your account.");
+      addBotMsg("Sign in with Google to chat with me — 3 free questions a day, tied to your account.");
       var sb=document.createElement('button');sb.className='nk-chip';sb.textContent='Sign in with Google';
       sb.addEventListener('click',function(){window.mhAuth.signInGoogle();});
       body.appendChild(sb);scrollBottom();
@@ -761,8 +770,8 @@ header *{position:relative;z-index:1}
     })
       .then(function(d){
         typing.remove();addBotMsg(d.reply);history.push({role:'assistant',content:d.reply});
-        setQuota(d.remaining_today);
-        if(d.limit_reached){limitReached=true;input.placeholder='Come back tomorrow';} else {appendChipRow();}
+        setQuota(d.remaining_today,d.credits);
+        if(d.limit_reached){limitReached=true;addRecharge(d.packs);input.placeholder='Recharge, or come back tomorrow';} else {appendChipRow();}
       })
       .catch(function(e){typing.remove();history.pop();
         var msg;

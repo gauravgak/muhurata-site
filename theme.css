@@ -682,6 +682,24 @@ body.nk-scroll-lock { overflow: hidden !important; position: fixed !important; w
   .nk-fab::after { display: none !important; }
 }
 
+/* ── Naksha recharge (recharge.js) ───────────────────────────────── */
+.nk-recharge { background: #1c1813; border: 1px solid color-mix(in srgb, var(--brass) 40%, var(--rule)); border-radius: 14px; padding: 14px; max-width: 100%; }
+.nk-recharge > b { display: block; font-family: var(--font-heading); font-size: 16px; color: var(--teak-dk); }
+.nk-r-sub { display: block; font-size: 13px; color: color-mix(in srgb, var(--ink) 70%, transparent); margin: 2px 0 10px; }
+.nk-packs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.nk-pack { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px 9px; border-radius: 12px; cursor: pointer;
+  background: transparent; border: 1px solid var(--rule); color: var(--ink); font: inherit; min-height: 74px; }
+.nk-pack strong { font-family: var(--font-heading); font-size: 19px; color: var(--teak-dk); }
+.nk-pack span { font-size: 12px; }
+.nk-pack em { font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--brass); text-align: center; line-height: 1.2; }
+.nk-pack.is-pick { border-color: var(--brass); box-shadow: var(--glow); }
+.nk-pack:hover { border-color: var(--brass); }
+.nk-pack:disabled { opacity: .55; cursor: default; }
+.nk-r-msg { margin: 8px 0 0; font-size: 12.5px; color: var(--brass); min-height: 0; }
+.nk-r-msg:empty { display: none; }
+.nk-recharge.is-done { border-color: #4cc877; box-shadow: 0 0 24px -8px #4cc877; }
+html[data-mode="wizard"] .nk-recharge { background: #f6ead0 !important; border-color: rgba(122,82,18,.5) !important; }
+html[data-mode="wizard"] .nk-pack { background: #fbf3df; }
 /* ═══ Wizard mode: the wand in the top bar ═══════════════════════════ */
 .mh-wand {
   height: 40px; padding: 0 14px; border-radius: 999px; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; flex: none;
