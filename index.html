@@ -7,9 +7,9 @@
 <meta name="description" content="Your chart, the dasha you are running, and your Ishta Devata - calculated the classical way, free, in about a minute.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://muhurata.com/">
-<meta property="og:title" content="Muhurata - know what to do, not just what's written">
-<meta property="og:description" content="Your chart, your dasha, your Ishta Devata. Calculated the classical way, free, in about a minute.">
-<meta property="og:image" content="https://muhurata.com/og-image.png">
+<meta property="og:title" content="Get your free star card ✨ Muhurata">
+<meta property="og:description" content="Your sign's power, your planets, and what 2027 holds for you. Free, in a minute.">
+<meta property="og:image" content="https://muhurata.com/og/home.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -1425,7 +1425,10 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       +   '<a class="rd-full-link" id="rd-full-link" href="#">'
       +     'Open my detailed kundli page &rarr;</a>'
       + '</div>'
-      + '<button class="rd-star" type="button"><span>\u2728 Get your free star card</span><small>Your sign, its power and your planets. Made to share.</small></button>'
+      + '<div class="rd-cards">'
+      +   '<button class="rd-star" type="button"><span>\u2728 Your star card</span><small>Your sign, its power, your planets</small></button>'
+      +   '<button class="rd-match" type="button"><span>\ud83d\udc9e Check your match</span><small>You and your person, as a card</small></button>'
+      + '</div>'
       + '<h3>Your personality</h3><p>'+esc(r.lagna)+'</p>'
       + (r.watch ? '<h3>Things to watch</h3><p>'+esc(r.watch)+'</p>' : '')
       + '<details class="rd-more">'
@@ -1570,6 +1573,10 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     var star = box.querySelector('.rd-star');
     if(star) setTimeout(function(){ star.classList.add('nudge'); }, 2500);
+    var match = box.querySelector('.rd-match');
+    if(match && formData) match.addEventListener('click', function(){
+      if(window.mhStarCard) window.mhStarCard.openMatch({ aName: formData.name, aDob: formData.dob });
+    });
     if(star && formData) star.addEventListener('click', function(){
       if(!window.mhStarCard) return;
       var d = window.__mhLastReading || {};
