@@ -137,25 +137,32 @@
       + '<div class="sc-card">' + svg + '</div>'
       + '<div class="sc-acts"><button class="sc-share" type="button">Share my card</button>'
       + '<button class="sc-save" type="button">Save image</button></div>'
-      + '<p class="sc-hint">Post it to your story and tag a friend who needs their reading.</p></div>';
+      + '<a class="sc-wa" target="_blank" rel="noopener">Send to a friend on WhatsApp</a>'
+      + '<p class="sc-hint">Post it to your story. Friends who open your link get their own card free.</p></div>';
     document.body.appendChild(ov);
     document.body.style.overflow = "hidden";
     function close() { ov.remove(); document.body.style.overflow = ""; }
     ov.querySelector(".sc-x").onclick = close;
     ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
     var fname = "muhurata-" + s[0].toLowerCase() + ".png";
+    var track = function (k) { if (w.mhTrack) w.mhTrack(k); };
+    var link = "https://muhurata.com/?ref=" + (w.mhRef ? w.mhRef.mine() : "");
+    var msg = "I'm a " + s[0] + ", " + s[3] + " ✨ What are you? Get your star card free: " + link;
+    var wa = ov.querySelector(".sc-wa");
+    wa.href = "https://wa.me/?text=" + encodeURIComponent(msg);
+    wa.onclick = function () { track("star_whatsapp"); };
+    track("star_open");
     function save(b) {
       var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = fname;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
     }
-    ov.querySelector(".sc-save").onclick = function () { toPNG(svg).then(save).catch(function () {}); };
+    ov.querySelector(".sc-save").onclick = function () { track("star_save"); toPNG(svg).then(save).catch(function () {}); };
     ov.querySelector(".sc-share").onclick = function () {
       toPNG(svg).then(function (b) {
         var file = new File([b], fname, { type: "image/png" });
-        var msg = "I'm a " + s[0] + ", " + s[3] + ". Get your star card free at muhurata.com";
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          return navigator.share({ files: [file], text: msg }).catch(function () {});
+          return navigator.share({ files: [file], text: msg }).then(function () { track("star_share"); }).catch(function () {});
         }
         save(b);    // no share sheet here (most computers): download instead
       }).catch(function () {});

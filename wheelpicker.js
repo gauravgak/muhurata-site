@@ -215,7 +215,7 @@
           year = YEAR_MIN + currentRealIndex("year");
       var maxDay = daysIn(year, month); if (day > maxDay) day = maxDay;
       if (curHidden) curHidden.value = year + "-" + pad2(month + 1) + "-" + pad2(day);
-      curTrigger.textContent = day + " " + MONTHS[month] + " " + year;
+      curTrigger.textContent = day + " " + MONTHS[month].slice(0, 3) + " " + year;
     } else {
       var h12 = currentRealIndex("hour") + 1, minute = currentRealIndex("minute"),
           period = currentRealIndex("period") === 0 ? "AM" : "PM";
@@ -241,7 +241,7 @@
     hid.value = iso;
     if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
       var p = iso.split("-");
-      trig.textContent = (+p[2]) + " " + MONTHS[+p[1] - 1] + " " + p[0];
+      trig.textContent = (+p[2]) + " " + MONTHS[+p[1] - 1].slice(0, 3) + " " + p[0];
     } else if (/^\d{1,2}:\d{2}$/.test(iso)) {
       var hm = iso.split(":"), h = +hm[0], ap = h < 12 ? "AM" : "PM", h12 = h % 12 || 12;
       trig.textContent = h12 + ":" + hm[1] + " " + ap;
