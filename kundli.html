@@ -677,7 +677,7 @@ header *{position:relative;z-index:1}
     panel.style.right='auto'; panel.style.bottom='auto';
     panel.style.transform='none'; panel.style.animation='nk-fade .18s ease both';
   }
-  function open_(){ positionPanel(); rebuildChips(); panel.classList.add('is-open'); fab.classList.add('is-hidden'); nkLock(); input.focus(); }
+  function open_(){ positionPanel(); rebuildChips(); panel.classList.add('is-open'); fab.classList.add('is-hidden'); nkLock(); if(window.matchMedia('(hover: hover)').matches) input.focus(); }
   function close_(){ panel.classList.remove('is-open'); fab.classList.remove('is-hidden'); nkUnlock(); }
   fab.addEventListener('click', open_);
   closeBtn.addEventListener('click', close_);
@@ -789,7 +789,7 @@ header *{position:relative;z-index:1}
         setQuota(d.remaining_today);
         if(d.limit_reached){limitReached=true;input.placeholder='Come back tomorrow';} else {appendChipRow();}
       })
-      .catch(function(e){typing.remove();
+      .catch(function(e){typing.remove();history.pop();
         var msg;
         if(e&&e.code==='unauthorized') msg="Your sign-in expired — please sign in again.";
         else if(e&&(window.MH_ERR&&window.MH_ERR[e.code])) msg=window.MH_ERR[e.code];
