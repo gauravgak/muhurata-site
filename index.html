@@ -630,6 +630,7 @@ button.go:disabled{opacity:.65;cursor:default}
 <script src="api.js"></script>
 <script src="track.js"></script>
 <script src="pay.js"></script>
+<script src="recharge.js"></script>
 <script src="starcard.js" defer></script>
 <script src="profile.js"></script>
 <script src="people.js"></script>
@@ -654,7 +655,7 @@ button.go:disabled{opacity:.65;cursor:default}
   });
 })();
 </script>
-<link rel="stylesheet" href="theme.css?v=20261226">
+<link rel="stylesheet" href="theme.css?v=20261227">
 </head>
 <body>
 <div id="glow-trail"></div>
@@ -1955,7 +1956,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   </div>
   <div class="nk-body" id="nk-body">
     <div class="nk-msg nk-bot">
-      <p>Namaste. I'm Naksha — ask me about your chart, today's horoscope, or how any of this works. Five questions a day, free.</p>
+      <p>Namaste. I'm Naksha — ask me about your chart, today's horoscope, or how any of this works. Three questions a day free, then ₹10 a question.</p>
     </div>
     <div class="nk-chips" id="nk-chips">
       <button class="nk-chip" data-q="What is my Ishta Devata?">What is an Ishta Devata?</button>
@@ -2155,11 +2156,21 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     });
   }
 
-  function setQuota(remaining){
+  function setQuota(remaining, credits){
     if(remaining==null) return;
+    var paid = credits>0 ? credits+' paid question'+(credits===1?'':'s') : '';
     quota.textContent = remaining>0
-      ? remaining+' free question'+(remaining===1?'':'s')+' left today'
-      : "Today's free questions are used";
+      ? remaining+' free question'+(remaining===1?'':'s')+' left today'+(paid?' \u00b7 '+paid:'')
+      : (paid ? paid+' left' : "Today's free questions are used");
+  }
+  function addRecharge(packs){
+    if(!window.mhRecharge) return addUpsell();
+    var wrap=document.createElement('div'); wrap.className='nk-msg nk-bot';
+    wrap.appendChild(window.mhRecharge.panel(function(credits){
+      limitReached=false; input.placeholder='Ask Naksha\u2026'; setQuota(0, credits);
+      appendChipRow(); input.focus();
+    }, packs));
+    body.appendChild(wrap); scrollBottom();
   }
 
   /* The chart, plus whichever service result is open: "is this a good
@@ -2182,7 +2193,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
        "5 free questions a day" limit real (a refresh can't reset it). */
     if(!(window.mhAuth && window.mhAuth.user())){
       addUserMsg(text);
-      addBotMsg("Sign in with Google to chat with me — you get 5 free questions a day, and your chart stays with your account.");
+      addBotMsg("Sign in with Google to chat with me — you get 3 free questions a day, and your chart stays with your account.");
       var b=document.createElement('button');
       b.className='nk-notify'; b.textContent='Sign in with Google';
       b.addEventListener('click', function(){ window.mhAuth.signInGoogle(); });
@@ -2206,9 +2217,9 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       addBotMsg(d.reply);
       history.push({role:'assistant', content:d.reply});
       renderToolResults(d.tool_results);
-      setQuota(d.remaining_today);
+      setQuota(d.remaining_today, d.credits);
       if(d.limit_reached){
-        limitReached=true; addUpsell(); input.placeholder='Come back tomorrow, or go Pro';
+        limitReached=true; addRecharge(d.packs); input.placeholder='Recharge, or come back tomorrow';
       } else {
         appendChipRow();   /* tapping stays available after every answer */
       }
