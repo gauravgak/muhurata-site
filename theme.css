@@ -106,11 +106,20 @@ a { color: var(--brass); }
 .mh-nav-links a:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--teak-dk); }
 .mh-nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 .mh-music {
-  width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
-  background: transparent; border: 1px solid var(--rule);
+  height: 40px; padding: 0 14px; border-radius: 999px; display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+  background: transparent; border: 1px solid var(--rule); color: var(--brass); font: inherit; font-size: 14px; font-weight: 600;
 }
 .mh-music:hover { border-color: var(--brass); }
-.mh-music .bars { height: 13px; }
+.mh-music .bars, .mh-music.on svg { display: none; }
+.mh-music.on { border-color: var(--brass); }
+.mh-music.on .bars { display: inline-flex; width: 18px; height: 13px; justify-content: center; }
+#nav-music { display: none; }
+@media (max-width: 860px) { .mh-nav.is-open #nav-music { display: block; } }
+/* narrow phones: the note alone, so the menu button always fits */
+@media (max-width: 480px) { .mh-music { width: 40px; padding: 0; justify-content: center; border-color: var(--brass); } .mh-music .lbl { display: none; } }
+.mh-nav .mh-acct-in { white-space: nowrap; }
+@media (max-width: 480px) { .mh-music, .mh-nav-toggle { flex: none; } .mh-nav .mh-acct-in { padding-left: 11px; padding-right: 11px; } }
+@media (max-width: 400px) { .mh-nav .mh-brand svg { display: none; } }
 .mh-music.on .bars i { animation: eq .9s ease-in-out infinite; }
 .mh-music.on .bars i:nth-child(2) { animation-delay: .15s; }
 .mh-music.on .bars i:nth-child(3) { animation-delay: .3s; }
