@@ -659,3 +659,25 @@ body.nk-scroll-lock { overflow: hidden !important; position: fixed !important; w
 .wp-hl { background: color-mix(in srgb, var(--brass) 8%, transparent); border-radius: 10px; }
 /* the date/time sheet sits above Naksha's button and every bar */
 .wp-overlay { z-index: 2000 !important; }
+.sc-wa { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 10px;
+  border-radius: var(--pill); background: #1f3d2b; color: #b8f0cc; font-family: var(--font-heading);
+  font-weight: 700; font-size: 15px; text-decoration: none; border: 1px solid #2f6a48; }
+/* after a reading, the star card button breathes once to be noticed */
+.rd-star.nudge { animation: rd-star-nudge 1.6s ease 2; }
+@keyframes rd-star-nudge { 50% { box-shadow: 0 0 0 6px rgba(140,122,230,.35); border-color: #8c7ae6; } }
+@media (prefers-reduced-motion: reduce) { .rd-star.nudge { animation: none; } }
+
+/* ── Homepage on phones: get to the form fast ─────────────────── */
+.wp-trigger { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 860px) {
+  .wheel-hold { max-width: 150px; margin: 0 auto -4px; }
+  .wheel-hold .wheel { width: 150px !important; height: 150px !important; }
+  .wheel-hold .wheel-glow { transform: scale(.45); }
+  .hero { padding-top: 8px !important; gap: 6px !important; }
+  .hero .pull { font-size: 11.5px !important; letter-spacing: 1.4px !important; padding: 6px 12px !important; }
+  .hero h1 { font-size: 38px !important; line-height: 1.05; margin: 8px 0 10px !important; }
+  .hero .lede { font-size: 15.5px !important; line-height: 1.5; margin-bottom: 10px; }
+  .mh-proof { font-size: 13px !important; margin-bottom: 14px !important; }
+  /* the floating "Naksha" word sat on top of the form; the button alone is enough */
+  .nk-fab::after { display: none !important; }
+}

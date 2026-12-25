@@ -98,7 +98,8 @@
     function reset() { btn.disabled = false; label.textContent = was; }
     /* sends the sign-in, so the owner can try test keys on the live site */
     return w.mhApiFetch("/api/pay/order", { body: {
-      name: d.name, dob: d.dob, tob: d.tob, place: d.place, phone: d.phone, plan: plan } })
+      name: d.name, dob: d.dob, tob: d.tob, place: d.place, phone: d.phone, plan: plan,
+      ref: (w.mhRef && w.mhRef.from()) || "" } })
       .then(function (o) {
         // Admin (family) accounts get the report free — no checkout window.
         if (o.admin) {
@@ -133,6 +134,7 @@
               failed = "The payment didn't go through" + (r && r.error && r.error.description ? ": " + r.error.description : ".")
                 + " You can try again.";
             });
+            if (w.mhTrack) w.mhTrack("checkout_open", { plan: plan });
             rzp.open();
           });
         });

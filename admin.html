@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Muhurata · Sales</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="muhurata-lotus.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://muhurata-api.onrender.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="api.js"></script>
+<script>try{localStorage.setItem("mh-no-track","1")}catch(e){}</script>
+<link rel="stylesheet" href="theme.css?v=20261226">
+<style>
+/* chart tokens: one series hue, validated on this surface (L in band, >=3:1) */
+:root{--surface:#1c1813;--bar:#cc8d18;--grid:#2d271f;--ink2:#a89a78}
+body{margin:0;background:#120f0c;color:var(--ink,#f6efe1);font-family:"Space Grotesk",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 16px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.top h1{margin:0;font-size:24px}
+.top a{color:var(--ink2);text-decoration:none;font-size:14px}
+.range{display:flex;gap:6px}
+.range button{font:inherit;font-weight:600;font-size:14px;padding:8px 14px;border-radius:999px;cursor:pointer;
+  border:1px solid #3a3226;background:transparent;color:var(--ink2)}
+.range button.on{background:var(--brass,#f4b52e);color:#17110a;border-color:var(--brass,#f4b52e)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:12px}
+.tile{background:var(--surface);border:1px solid #2d271f;border-radius:14px;padding:14px 16px}
+.tile .k{font-size:12.5px;color:var(--ink2);margin-bottom:6px}
+.tile .v{font-size:28px;font-weight:700;line-height:1.1}
+.tile .s{font-size:12.5px;color:var(--ink2);margin-top:5px}
+.grid2{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:860px){.grid2{grid-template-columns:1fr 1fr}}
+.card{background:var(--surface);border:1px solid #2d271f;border-radius:14px;padding:16px;margin-bottom:12px;min-width:0}
+.card h2{margin:0 0 4px;font-size:16px}
+.card .sub{margin:0 0 12px;font-size:13px;color:var(--ink2)}
+.fun{display:grid;gap:10px}
+.fun-row{display:grid;grid-template-columns:minmax(104px,150px) 1fr 58px;gap:10px;align-items:center}
+.fun-row .lb{font-size:13.5px}
+.fun-row .lb small{display:block;color:var(--ink2);font-size:12px}
+.fun-bar{position:relative;height:22px}
+.fun-fill{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px}
+.fun-n{font-size:13.5px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:#0d0b09;border:1px solid #3a3226;border-radius:8px;padding:6px 9px;
+  font-size:12.5px;white-space:nowrap;transform:translate(-50%,-100%);display:none;z-index:2}
+.tip b{display:block;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-weight:600;color:var(--ink2);font-size:12px;padding:6px 6px;border-bottom:1px solid #2d271f}
+td{padding:8px 6px;border-bottom:1px solid #221d17}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tag{font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid #3a3226;color:var(--ink2)}
+.tag.ok{border-color:#3d7a52;color:#8fd6a5}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--ink2);font-size:13px}
+.note{font-size:12.5px;color:var(--ink2);line-height:1.5}
+.gate{max-width:420px;margin:80px auto;text-align:center}
+.gate button{font:inherit;font-weight:700;font-size:16px;padding:14px 26px;border-radius:999px;border:0;
+  background:var(--brass,#f4b52e);color:#17110a;cursor:pointer}
+.empty{color:var(--ink2);font-size:13.5px;padding:8px 0}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="gate" id="gate"><p class="note">Loading…</p></div>
+</div>
+<script>
+(function(){
+  var app=document.getElementById('app'), DAYS=30;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function inr(n){return '\u20b9'+Number(n||0).toLocaleString('en-IN');}
+  function num(n){return Number(n||0).toLocaleString('en-IN');}
+  function pct(a,b){return b?Math.round(100*a/b)+'%':'\u2013';}
+
+  function gate(html){ app.innerHTML='<div class="gate">'+html+'</div>'; }
+  function needSignIn(){
+    gate('<h1>Sales dashboard</h1><p class="note">Sign in with your admin account to see the numbers.</p>'
+      +'<button id="si" type="button">Sign in with Google</button>');
+    document.getElementById('si').onclick=function(){ window.mhAuth.signInGoogle(); };
+  }
+
+  function load(){
+    window.mhApiFetch('/api/admin/stats?days='+DAYS).then(function(s){
+      return window.mhApiFetch('/api/admin/orders?limit=12').catch(function(){return [];}).then(function(o){ render(s,o); });
+    }).catch(function(e){
+      if(e.code==='unauthorized') needSignIn();
+      else if(e.status===403) gate('<h1>Not an admin account</h1><p class="note">This Google account isn\'t in ADMIN_EMAILS on Render. Sign in with your admin email, or add this one there.</p>');
+      else gate('<h1>Couldn\'t load</h1><p class="note">'+esc(e.message)+'</p>');
+    });
+  }
+
+  /* one-series column chart: thin columns, 4px rounded tops, hairline grid,
+     per-column hover tooltip, table view underneath */
+  function columns(rows, key, fmt, title){
+    var W=640,H=200,L=40,B=24,T=10, n=rows.length;
+    var max=0; rows.forEach(function(r){ if(r[key]>max) max=r[key]; });
+    var step=niceStep(max), top=Math.max(step, Math.ceil(max/step)*step);
+    var slot=(W-L)/n, bw=Math.min(24, slot*0.62), g='';
+    for(var v=0; v<=top; v+=step){
+      var y=T+(H-T-B)*(1-v/top);
+      g+='<line x1="'+L+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="var(--grid)" stroke-width="1"/>'
+        +'<text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="var(--ink2)">'+esc(fmt(v,true))+'</text>';
+    }
+    var bars='', hits='';
+    rows.forEach(function(r,i){
+      var x=L+slot*i+(slot-bw)/2, h=(H-T-B)*(r[key]/top), y=H-B-h;
+      if(r[key]>0){
+        var rad=Math.min(4,h,bw/2);
+        bars+='<path d="M'+x+','+(H-B)+'V'+(y+rad)+'Q'+x+','+y+' '+(x+rad)+','+y+'H'+(x+bw-rad)+'Q'+(x+bw)+','+y+' '+(x+bw)+','+(y+rad)+'V'+(H-B)+'Z" fill="var(--bar)"/>';
+      }
+      hits+='<rect class="hit" data-i="'+i+'" x="'+(L+slot*i)+'" y="'+T+'" width="'+slot+'" height="'+(H-T-B)+'" fill="transparent"/>';
+      if(n<=31 && (i===0||i===n-1||i%Math.ceil(n/6)===0)){
+        bars+='<text x="'+(L+slot*i+slot/2)+'" y="'+(H-6)+'" text-anchor="middle" font-size="11" fill="var(--ink2)">'+esc(short(r.day))+'</text>';
+      }
+    });
+    if(n>31){
+      [0,Math.floor(n/2),n-1].forEach(function(i){ bars+='<text x="'+(L+slot*i+slot/2)+'" y="'+(H-6)+'" text-anchor="middle" font-size="11" fill="var(--ink2)">'+esc(short(rows[i].day))+'</text>'; });
+    }
+    var table='<details><summary>Show as a table</summary><table><thead><tr><th>Day</th><th class="n">'+esc(title)+'</th></tr></thead><tbody>'
+      +rows.slice().reverse().map(function(r){return '<tr><td>'+esc(r.day)+'</td><td class="n">'+esc(fmt(r[key]))+'</td></tr>';}).join('')+'</tbody></table></details>';
+    return '<div class="chart" data-key="'+key+'"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(title)+' per day">'+g+bars+hits+'</svg><div class="tip"></div></div>'+table;
+  }
+  function niceStep(max){ if(max<=4) return 1; var raw=max/4, p=Math.pow(10,Math.floor(Math.log10(raw))), m=raw/p; return (m<=1?1:m<=2?2:m<=5?5:10)*p; }
+  function short(d){ var p=d.split('-'); return +p[2]+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1]-1]; }
+
+  function wireTips(rows){
+    app.querySelectorAll('.chart').forEach(function(ch){
+      var tip=ch.querySelector('.tip'), key=ch.getAttribute('data-key'), svg=ch.querySelector('svg');
+      function show(e){
+        var t=e.target; if(!t.classList || !t.classList.contains('hit')) return;
+        var r=rows[+t.getAttribute('data-i')], box=svg.getBoundingClientRect(), cb=ch.getBoundingClientRect();
+        var sx=box.width/640, x=(+t.getAttribute('x')+(+t.getAttribute('width'))/2)*sx, y=box.top-cb.top+12;
+        var v=key==='revenue'?inr(r[key]):num(r[key])+(key==='readings'?' readings':' visitors');
+        tip.innerHTML='<b>'+esc(v)+'</b>'+esc(short(r.day))+(key==='revenue'?' \u00b7 '+num(r.paid)+' paid':'');
+        tip.style.left=x+'px'; tip.style.top=y+'px'; tip.style.display='block';
+      }
+      svg.addEventListener('mousemove',show); svg.addEventListener('touchstart',function(e){show(e);},{passive:true});
+      svg.addEventListener('mouseleave',function(){tip.style.display='none';});
+    });
+  }
+
+  function render(s, orders){
+    var t=s.totals, daily=s.daily, today=daily[daily.length-1]||{};
+    var funMax=Math.max.apply(null, s.funnel.map(function(f){return f.n;}).concat([1]));
+    var fun=s.funnel.map(function(f,i){
+      var prev=i?s.funnel[i-1].n:null, w=Math.max(0.6, 100*f.n/funMax);
+      return '<div class="fun-row"><div class="lb">'+esc(f.step)+(i?'<small>'+pct(f.n,prev)+' of the step before</small>':'')+'</div>'
+        +'<div class="fun-bar"><div class="fun-fill" style="width:'+w+'%"></div></div><span class="fun-n">'+num(f.n)+'</span></div>';
+    }).join('');
+    var plans=['quarter','year'].map(function(k){
+      var p=(s.plans||{})[k]||{orders:0,revenue:0};
+      return '<div class="tile"><div class="k">'+(k==='year'?'Full year \u00b7 \u20b9101':'3 months \u00b7 \u20b951')+'</div><div class="v">'+num(p.orders)+'</div><div class="s">'+inr(p.revenue)+' revenue</div></div>';
+    }).join('');
+    var cities=s.cities.length?'<table><thead><tr><th>City</th><th class="n">Readings</th></tr></thead><tbody>'
+      +s.cities.map(function(c){return '<tr><td>'+esc(c.city)+'</td><td class="n">'+num(c.readings)+'</td></tr>';}).join('')+'</tbody></table>':'<p class="empty">No readings in this period yet.</p>';
+    var refs=s.refs.length?'<table><thead><tr><th>Link</th><th class="n">Visits</th><th class="n">Readings</th><th class="n">Paid</th><th class="n">Revenue</th></tr></thead><tbody>'
+      +s.refs.map(function(r){return '<tr><td><code>'+esc(r.ref)+'</code></td><td class="n">'+num(r.visits)+'</td><td class="n">'+num(r.readings)+'</td><td class="n">'+num(r.paid)+'</td><td class="n">'+inr(r.revenue)+'</td></tr>';}).join('')+'</tbody></table>'
+      :'<p class="empty">No one has arrived from a shared star card yet.</p>';
+    var recent=(orders&&orders.length)?'<table><thead><tr><th>When</th><th>Name</th><th>Report</th><th></th></tr></thead><tbody>'
+      +orders.map(function(o){
+        var d=new Date(o.paid_at*1000), free=String(o.rzp_order_id||'').indexOf('admin_')===0;
+        return '<tr><td>'+esc(d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}))+'</td>'
+          +'<td>'+esc(o.name)+'</td><td>'+(o.plan==='year'?'Full year':'3 months')+(free?' <span class="tag">free</span>':'')+'</td>'
+          +'<td>'+(o.ready?'<span class="tag ok">delivered</span>':'<span class="tag">writing</span>')+'</td></tr>';
+      }).join('')+'</tbody></table>':'<p class="empty">No paid reports yet.</p>';
+
+    app.innerHTML=
+      '<div class="top"><h1>Sales</h1><div class="range">'
+      +[7,30,90].map(function(d){return '<button type="button" data-d="'+d+'" class="'+(d===DAYS?'on':'')+'">'+d+' days</button>';}).join('')
+      +'</div><a href="index.html">\u2190 Site</a></div>'
+      +'<div class="tiles">'
+      +'<div class="tile"><div class="k">Revenue</div><div class="v">'+inr(t.revenue)+'</div><div class="s">Today '+inr(today.revenue)+'</div></div>'
+      +'<div class="tile"><div class="k">Paid reports</div><div class="v">'+num(t.paid)+'</div><div class="s">Avg '+inr(t.avg_order)+' each</div></div>'
+      +'<div class="tile"><div class="k">Free readings</div><div class="v">'+num(t.readings)+'</div><div class="s">Today '+num(today.readings)+'</div></div>'
+      +'<div class="tile"><div class="k">Reading \u2192 paid</div><div class="v">'+(t.readings?t.reading_to_paid+'%':'\u2013')+'</div><div class="s">of free readings buy</div></div>'
+      +'<div class="tile"><div class="k">Visitors</div><div class="v">'+num(t.visitors)+'</div><div class="s">Today '+num(today.visits)+'</div></div>'
+      +'<div class="tile"><div class="k">Star cards shared</div><div class="v">'+num(t.star_shares)+'</div><div class="s">'+num(t.ref_visits)+' visits from shares</div></div>'
+      +'</div>'
+      +'<div class="card"><h2>Where people drop off</h2><p class="sub">'+esc(short(s.from))+' to '+esc(short(s.to))+'</p><div class="fun">'+fun+'</div></div>'
+      +'<div class="grid2">'
+      +'<div class="card"><h2>Free readings per day</h2><p class="sub">Each one is a person who entered their birth details</p>'+columns(daily,'readings',function(v){return num(v);},'Readings')+'</div>'
+      +'<div class="card"><h2>Revenue per day</h2><p class="sub">Paid reports only; your free admin reports are not counted</p>'+columns(daily,'revenue',function(v,ax){return ax&&v>=1000?'\u20b9'+(v/1000)+'K':inr(v);},'Revenue')+'</div>'
+      +'</div>'
+      +'<div class="tiles">'+plans+'<div class="tile"><div class="k">Free admin reports</div><div class="v">'+num(t.free_admin_reports)+'</div><div class="s">made by you, \u20b90</div></div></div>'
+      +'<div class="grid2">'
+      +'<div class="card"><h2>Recent reports</h2>'+recent+'</div>'
+      +'<div class="card"><h2>Top cities</h2>'+cities+'</div>'
+      +'</div>'
+      +'<div class="card"><h2>Share links that brought people</h2><p class="sub">Every shared star card carries a personal link</p>'+refs+'</div>'
+      +'<p class="note">Visitors, taps and shares are counted anonymously from the day tracking went live, so earlier days show zero there. Readings and sales come straight from the database.</p>';
+
+    app.querySelectorAll('.range button').forEach(function(b){ b.onclick=function(){ DAYS=+b.getAttribute('data-d'); load(); }; });
+    wireTips(daily);
+  }
+
+  (window.mhAuth && window.mhAuth.ready ? window.mhAuth.ready : Promise.resolve()).then(function(){
+    if(window.mhAuth && !window.mhAuth.user()) needSignIn(); else load();
+  });
+})();
+</script>
+</body>
+</html>

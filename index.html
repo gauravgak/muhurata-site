@@ -628,6 +628,7 @@ button.go:disabled{opacity:.65;cursor:default}
 <link rel="preload" as="script" crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.74.0/dist/umd/supabase.min.js">
 <script src="auth.js"></script>
 <script src="api.js"></script>
+<script src="track.js"></script>
 <script src="pay.js"></script>
 <script src="starcard.js" defer></script>
 <script src="profile.js"></script>
@@ -773,10 +774,10 @@ button.go:disabled{opacity:.65;cursor:default}
 
     <section class="hero" id="get">
       <div>
-        <p class="pull">★ Free chart · one real remedy · the date to do it</p>
+        <p class="pull">★ Free chart · Remedy · Exact day</p>
         <h1>Your chart's been hiding something.</h1>
-        <p class="lede">Drop your birth details. Get it read straight — the one remedy that actually moves things, and the exact day to do it. Right here, in about a minute.</p>
-        <div class="mh-proof"><span class="dot"></span> <b>1,200+</b> charts read this week &nbsp;·&nbsp; <b>Naksha</b> is online for your daily dilemmas</div>
+        <p class="lede">Enter your birth details. Get a straight reading, the one remedy that fits you, and the day to do it. Free, in about a minute.</p>
+        <div class="mh-proof" id="mh-proof"><span class="dot"></span> Free &nbsp;·&nbsp; No sign-up &nbsp;·&nbsp; <b>Naksha</b> is online now</div>
 
         <div class="card" id="card">
           <div class="form-body">
@@ -787,8 +788,8 @@ button.go:disabled{opacity:.65;cursor:default}
               <input id="nm" type="text" autocomplete="name" placeholder="As on your records">
             </div>
             <div class="field two">
-              <div><label for="dob-trig">Date of Birth</label><button type="button" class="wp-trigger" id="dob-trig" data-target="dob" data-kind="date">Select Date of Birth</button><input type="hidden" id="dob"></div>
-              <div><label for="tob-trig">Time of Birth</label><button type="button" class="wp-trigger" id="tob-trig" data-target="tob" data-kind="time">Select Time of Birth</button><input type="hidden" id="tob"></div>
+              <div><label for="dob-trig">Date of Birth</label><button type="button" class="wp-trigger" id="dob-trig" data-target="dob" data-kind="date">Pick a date</button><input type="hidden" id="dob"></div>
+              <div><label for="tob-trig">Time of Birth</label><button type="button" class="wp-trigger" id="tob-trig" data-target="tob" data-kind="time">Pick a time</button><input type="hidden" id="tob"></div>
             </div>
             <p class="hint">Time matters more than anything else here. Check your birth certificate if you can.</p>
             <div class="field">
@@ -888,8 +889,8 @@ button.go:disabled{opacity:.65;cursor:default}
       <p class="svc-sub">Rasi, navamsa and your running dasha. Both chart styles.</p>
       <div class="field"><label for="k-nm">Name</label><input id="k-nm" type="text" placeholder="Your name"></div>
       <div class="field two">
-        <div><label for="k-dob-trig">Date of Birth</label><button type="button" class="wp-trigger" id="k-dob-trig" data-target="k-dob" data-kind="date">Select Date of Birth</button><input type="hidden" id="k-dob"></div>
-        <div><label for="k-tob-trig">Time of Birth</label><button type="button" class="wp-trigger" id="k-tob-trig" data-target="k-tob" data-kind="time">Select Time of Birth</button><input type="hidden" id="k-tob"></div>
+        <div><label for="k-dob-trig">Date of Birth</label><button type="button" class="wp-trigger" id="k-dob-trig" data-target="k-dob" data-kind="date">Pick a date</button><input type="hidden" id="k-dob"></div>
+        <div><label for="k-tob-trig">Time of Birth</label><button type="button" class="wp-trigger" id="k-tob-trig" data-target="k-tob" data-kind="time">Pick a time</button><input type="hidden" id="k-tob"></div>
       </div>
       <div class="field"><label for="k-pob">Place of birth</label><div class="ac-wrap"><input id="k-pob" type="text" placeholder="City or town"><div class="ac-list" id="k-pob-ac"></div></div></div>
       <button class="go" id="k-go" type="button">Create my kundali</button>
@@ -907,8 +908,8 @@ button.go:disabled{opacity:.65;cursor:default}
           <h4>Groom</h4>
           <div class="field"><label for="b-nm">Name</label><input id="b-nm" type="text"></div>
           <div class="field two">
-            <div><label for="b-dob-trig">Date</label><button type="button" class="wp-trigger" id="b-dob-trig" data-target="b-dob" data-kind="date">Select Date</button><input type="hidden" id="b-dob"></div>
-            <div><label for="b-tob-trig">Time</label><button type="button" class="wp-trigger" id="b-tob-trig" data-target="b-tob" data-kind="time">Select Time</button><input type="hidden" id="b-tob"></div>
+            <div><label for="b-dob-trig">Date</label><button type="button" class="wp-trigger" id="b-dob-trig" data-target="b-dob" data-kind="date">Pick a date</button><input type="hidden" id="b-dob"></div>
+            <div><label for="b-tob-trig">Time</label><button type="button" class="wp-trigger" id="b-tob-trig" data-target="b-tob" data-kind="time">Pick a time</button><input type="hidden" id="b-tob"></div>
           </div>
           <div class="field"><label for="b-pob">Place</label><div class="ac-wrap"><input id="b-pob" type="text" placeholder="City"><div class="ac-list" id="b-pob-ac"></div></div></div>
         </div>
@@ -916,8 +917,8 @@ button.go:disabled{opacity:.65;cursor:default}
           <h4>Bride</h4>
           <div class="field"><label for="g-nm">Name</label><input id="g-nm" type="text"></div>
           <div class="field two">
-            <div><label for="g-dob-trig">Date</label><button type="button" class="wp-trigger" id="g-dob-trig" data-target="g-dob" data-kind="date">Select Date</button><input type="hidden" id="g-dob"></div>
-            <div><label for="g-tob-trig">Time</label><button type="button" class="wp-trigger" id="g-tob-trig" data-target="g-tob" data-kind="time">Select Time</button><input type="hidden" id="g-tob"></div>
+            <div><label for="g-dob-trig">Date</label><button type="button" class="wp-trigger" id="g-dob-trig" data-target="g-dob" data-kind="date">Pick a date</button><input type="hidden" id="g-dob"></div>
+            <div><label for="g-tob-trig">Time</label><button type="button" class="wp-trigger" id="g-tob-trig" data-target="g-tob" data-kind="time">Pick a time</button><input type="hidden" id="g-tob"></div>
           </div>
           <div class="field"><label for="g-pob">Place</label><div class="ac-wrap"><input id="g-pob" type="text" placeholder="City"><div class="ac-list" id="g-pob-ac"></div></div></div>
         </div>
@@ -1529,6 +1530,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         label();
       }).catch(function(){});
       pdfBtn.addEventListener('click', function(){
+        if(window.mhTrack) window.mhTrack('buy_click', {plan: picked('rd-plan')});
         window.mhPay.buy(formData, pdfBtn, picked('rd-plan'));
       });
 
@@ -1567,6 +1569,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     }
 
     var star = box.querySelector('.rd-star');
+    if(star) setTimeout(function(){ star.classList.add('nudge'); }, 2500);
     if(star && formData) star.addEventListener('click', function(){
       if(!window.mhStarCard) return;
       var d = window.__mhLastReading || {};
@@ -1621,7 +1624,9 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       /* mhApiFetch prefixes API_BASE, maps 429 -> code "rate_limited",
          503 -> "unavailable", network fail -> "cold", and returns the
          parsed JSON on success. Reading is anonymous (no sign-in). */
-      return window.mhApiFetch(API, { anon:true, body:d }).catch(function(e){
+      var body = {}; for (var k in d) body[k] = d[k];
+      body.ref = (window.mhRef && window.mhRef.from()) || '';
+      return window.mhApiFetch(API, { anon:true, body:body }).catch(function(e){
         lastErr = e; throw e;
       });
     }
@@ -1901,6 +1906,20 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
   /* the place fields are handled by cities.js, one dropdown for the whole site */
+
+  /* Social proof from the database, never a made-up number. Until there are
+     enough readings to be worth saying, the line stays number-free. */
+  (function(){
+    var el = document.getElementById('mh-proof'); if(!el || !window.mhApiFetch) return;
+    window.mhApiFetch('/api/stats/public', {anon:true}).then(function(s){
+      var n = 0, what = '';
+      if(s.readings_7d >= 25){ n = s.readings_7d; what = 'charts read this week'; }
+      else if(s.readings_total >= 100){ n = s.readings_total; what = 'charts read so far'; }
+      if(!n) return;
+      el.innerHTML = '<span class="dot"></span> <b>' + n.toLocaleString('en-IN') + '</b> ' + what
+        + ' &nbsp;\u00b7&nbsp; <b>Naksha</b> is online now';
+    }).catch(function(){});
+  })();
 
   /* date sanity: HTML min= stops most junk, this catches whatever slips through */
   window.mhValidDate = function(value){

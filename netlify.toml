@@ -33,3 +33,9 @@
   for = "/*.html"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
+
+# the sales dashboard lives at muhurata.com/admin
+[[redirects]]
+  from = "/admin"
+  to = "/admin.html"
+  status = 200
