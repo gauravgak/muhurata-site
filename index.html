@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Muhurata — know what to do, not just what's written</title>
-<meta name="description" content="Your chart, the dasha you are running, and your Ishta Devata - calculated the classical way and sent to your WhatsApp.">
+<meta name="description" content="Your chart, the dasha you are running, and your Ishta Devata - calculated the classical way, free, in about a minute.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://muhurata.com/">
 <meta property="og:title" content="Muhurata - know what to do, not just what's written">
-<meta property="og:description" content="Your chart, your dasha, your Ishta Devata. Calculated the classical way, sent to your WhatsApp.">
+<meta property="og:description" content="Your chart, your dasha, your Ishta Devata. Calculated the classical way, free, in about a minute.">
 <meta property="og:image" content="https://muhurata.com/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -579,9 +579,6 @@ button.go:disabled{opacity:.65;cursor:default}
   font-size:14.5px;color:var(--teak-dk)}
 .rd-teaser-sample-text{margin:0;font-size:12.5px;line-height:1.55;color:#7B6551;font-style:italic}
 [data-theme="dark"] .rd-teaser-sample-text{color:#C9B98F}
-.rd-teaser-fade{position:absolute;left:0;right:0;bottom:0;height:58px;pointer-events:none;
-  background:linear-gradient(to bottom, transparent, var(--wall-lit))}
-[data-theme="dark"] .rd-teaser-fade{background:linear-gradient(to bottom, transparent, #241A0D)}
 .rd-pdf-btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:46px;
   font:inherit;font-size:14.5px;font-weight:600;color:var(--teak-dk);background:var(--wall-lit);
   border:1px solid var(--brass);border-radius:2px;cursor:pointer;transition:background .18s ease}
@@ -602,17 +599,7 @@ button.go:disabled{opacity:.65;cursor:default}
   font-weight:600;padding:4px}
 .rd-full-link:hover{text-decoration:underline}
 
-/* pay panel: manual UPI-via-WhatsApp - QR/deep-link/VPA, then a WhatsApp
-   button to send the screenshot. No checkout, nothing is charged by code. */
-.rd-pay{margin-top:12px;padding:14px;border:1px dashed var(--brass);border-radius:4px;
-  background:color-mix(in srgb, var(--brass) 6%, transparent)}
-.rd-pay-h{margin:0 0 12px;font-size:13.5px;line-height:1.5;color:var(--ink)}
-.rd-pay-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.rd-pay-qr{width:110px;height:110px;flex:none;background:#fff;border-radius:4px;padding:4px}
-.rd-pay-side{display:flex;flex-direction:column;gap:8px;flex:1;min-width:160px}
-.rd-pay-vpa{margin:0;font-size:12px;color:var(--muted,var(--ink));word-break:break-all}
-.rd-pay .wa-btn{margin-top:12px;width:100%;justify-content:center}
-@media (max-width:420px){.rd-pay-row{justify-content:center}.rd-pay-qr{width:96px;height:96px}}
+.rd-pay-note{margin:8px 0 14px;font-size:13px;line-height:1.5;text-align:center;color:var(--ink);opacity:.8}
 
 /* naksha proactive tooltip - appears once when a chart is ready, never forced open */
 .nk-tip{position:fixed;top:calc(50% - 76px);right:86px;z-index:149;
@@ -787,7 +774,7 @@ button.go:disabled{opacity:.65;cursor:default}
       <div>
         <p class="pull">★ Free chart · one real remedy · the date to do it</p>
         <h1>Your chart's been hiding something.</h1>
-        <p class="lede">Drop your birth details. Get it read straight — the one remedy that actually moves things, and the exact day to do it. Sent to your WhatsApp.</p>
+        <p class="lede">Drop your birth details. Get it read straight — the one remedy that actually moves things, and the exact day to do it. Right here, in about a minute.</p>
         <div class="mh-proof"><span class="dot"></span> <b>1,200+</b> charts read this week &nbsp;·&nbsp; <b>Naksha</b> is online for your daily dilemmas</div>
 
         <div class="card" id="card">
@@ -808,21 +795,17 @@ button.go:disabled{opacity:.65;cursor:default}
               <div class="ac-wrap"><input id="pob" type="text" placeholder="City or town, and state"><div class="ac-list" id="pob-ac"></div></div>
             </div>
             <div class="field">
-              <label for="wa">WhatsApp number</label>
+              <label for="wa">Phone number</label>
               <input id="wa" type="tel" inputmode="numeric" placeholder="+91">
             </div>
-            <label class="wa" for="waok">
-              <input id="waok" type="checkbox" checked>
-              <span>Send my reading on WhatsApp, and tell me when a remedy timing comes up in my chart.</span>
-            </label>
             <input type="text" id="hp" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0">
             <button class="go" id="go" type="button">Get my reading</button>
-            <p class="fine">No calls. No per-minute billing. You can stop the messages any time.</p>
+            <p class="fine">No calls. No per-minute billing.</p>
           </div>
           <div class="done" role="status" aria-live="polite">
             <h2>Details received</h2>
-            <p id="doneline">Your chart is being calculated. The reading lands on WhatsApp shortly.</p>
-            <p>If anything in the birth details was off, reply to that message and we will recalculate.</p>
+            <p id="doneline">Your chart is being calculated. It will appear here in a moment.</p>
+            <p>If anything in the birth details was off, refresh the page and enter them again.</p>
           </div>
         </div>
       </div>
@@ -1012,7 +995,7 @@ button.go:disabled{opacity:.65;cursor:default}
 <section class="sec">
   <div class="rise">
     <h2>What comes back to you</h2>
-    <p class="say">Four things, in plain language, sent to your WhatsApp.</p>
+    <p class="say">Four things, in plain language, right here on this page.</p>
   </div>
 
   <div class="gets rise">
@@ -1418,43 +1401,26 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       +   '<div class="rd-teaser">'
       +     '<p class="rd-teaser-kicker">What’s in your ₹51 report</p>'
       +     '<ul class="rd-teaser-list">'
-      +       '<li>Your personality, in real depth — not just your sign</li>'
-      +       '<li>Money &amp; career — the real pattern working underneath</li>'
-      +       '<li>Relationships — what partnership actually asks of you</li>'
-      +       '<li>The period you’re in right now, and what it’s setting up next</li>'
-      +       '<li>Your Ishta Devata and one practice made for your exact chart</li>'
+      +       '<li>Money, work, love and health: what’s strong and what needs care</li>'
+      +       '<li>What to do about each, in plain words, no astrology terms</li>'
+      +       '<li>Your next few years: what each period is good for, and what to go easy on</li>'
+      +       '<li>Five actions for your next 30 days</li>'
+      +       '<li>Free, simple remedies. Nothing to buy</li>'
       +     '</ul>'
       +     '<div class="rd-teaser-sample">'
-      +       '<p class="rd-teaser-sample-label">Sample, from a full report</p>'
-      +       '<p class="rd-teaser-sample-h">Your nature</p>'
-      +       '<p class="rd-teaser-sample-text">“With Simha (Leo) rising, you carry a warmth people '
-      +       'notice before you’ve said a word — a natural sense of presence, without needing to '
-      +       'perform it. Jupiter sitting right in your first house adds real weight to this: an instinct '
-      +       'to guide, to be generous with what you know, and a confidence that reads as steady rather '
-      +       'than loud. Underneath the warmth is real ambition— you want your effort to matter, not '
-      +       'just be seen…”</p>'
-      +       '<div class="rd-teaser-fade"></div>'
+      +       '<p class="rd-teaser-sample-label">Example of the advice inside</p>'
+      +       '<p class="rd-teaser-sample-h">Money: mixed</p>'
+      +       '<p class="rd-teaser-sample-text">Money comes in waves for you: some easy months, some tight ones. '
+      +       'What to be careful about: spending as if a good month will repeat. '
+      +       'What to do: build a cushion of three months of expenses, a little at a time.</p>'
       +     '</div>'
       +   '</div>'
       +   '<button class="rd-pdf-btn" id="rd-pdf-btn" type="button">'
       +     '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v13m0 0-4-4m4 4 4-4M5 21h14"/></svg>'
-      +     '<span>Unlock my full report — ₹51</span></button>'
-      +   '<div class="rd-pay" id="rd-pay" hidden>'
-      +     '<p class="rd-pay-h">Pay ₹51 and you’ll receive your detailed report on WhatsApp.</p>'
-      +     '<div class="rd-pay-row">'
-      +       '<img class="rd-pay-qr" id="rd-pay-qr" alt="Scan to pay ₹51 by UPI" width="132" height="132">'
-      +       '<div class="rd-pay-side">'
-      +         '<a class="mh-pill" id="rd-pay-link" href="#">Pay ₹51 via UPI</a>'
-      +         '<p class="rd-pay-vpa" id="rd-pay-vpa"></p>'
-      +       '</div>'
-      +     '</div>'
-      +     '<a class="wa-btn" id="rd-pay-wa" target="_blank" rel="noopener" hidden>'
-      +       '<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'
-      +       '<path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.1.1-1.8-.1a14 14 0 0 1-6.4-5.6c-.5-.8-.8-1.7-.8-2.5 0-.8.4-1.5.9-1.9.2-.2.4-.2.6-.2h.4c.2 0 .4 0 .5.4l.8 1.9c.1.2 0 .4-.1.5l-.4.5c-.1.2-.3.3-.1.6.5.9 1.2 1.6 2.1 2.1.3.2.5.1.6 0l.6-.7c.2-.2.3-.2.5-.1l1.8.9c.2.1.4.2.4.3v.5z"/></svg>'
-      +       '<span>Send us the screenshot</span></a>'
-      +   '</div>'
+      +     '<span>Get my full report — ₹51</span></button>'
+      +     '<p class="rd-pay-note">Pay by UPI, card or netbanking through Razorpay. Your download link appears here a minute or two after payment. For adults 18 and over.</p>'
       +   '<a class="rd-full-link" id="rd-full-link" href="#">'
-      +     'See your full reading \u2014 KP, Ashtakvarga, Dasha timeline &amp; more &rarr;</a>'
+      +     'See my free chart details &rarr;</a>'
       + '</div>'
       + '</div>';
   }
@@ -1482,7 +1448,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     return box;
   }
 
-  function done(html, formData, waLink){
+  function done(html, formData){
     card.classList.add('is-sent');
     var box = card.querySelector('.done');
     box.innerHTML = html;
@@ -1527,57 +1493,10 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       fullLink.href = 'kundli.html?' + qs.toString();
     }
 
-    /* Full PDF report is a paid unlock (\u20b951). pay.js takes the payment
-       and delivers it; if automatic payments are off, fall back to manual:
-       pay by UPI, send a screenshot on WhatsApp, we send the report
-       ourselves once we've checked it landed. Tapping the button reveals
-       the pay panel rather than fetching anything. */
+    /* The full report is a paid PDF. pay.js takes the payment and shows the
+       download link. */
     var pdfBtn = box.querySelector('#rd-pdf-btn');
-    var payPanel = box.querySelector('#rd-pay');
-    if(pdfBtn && payPanel && formData){
-      var payLoaded = false;
-      pdfBtn.addEventListener('click', function(){
-        if(!payPanel.hidden){ payPanel.hidden = true; return; }
-        window.mhPay.buy(formData, pdfBtn).then(function(handled){ if(!handled) manualPay(); });
-      });
-      var manualPay = function(){
-        var willOpen = payPanel.hidden;
-        payPanel.hidden = !willOpen;
-        if(!willOpen || payLoaded) return;
-        payLoaded = true;
-        var note = 'pdf ' + (formData.name||'').trim().split(' ')[0];
-        var qr = payPanel.querySelector('#rd-pay-qr');
-        var link = payPanel.querySelector('#rd-pay-link');
-        var vpaEl = payPanel.querySelector('#rd-pay-vpa');
-        qr.addEventListener('error', function(){ qr.hidden = true; });
-        qr.src = API_BASE + '/api/pay/qr?amount=51&note=' + encodeURIComponent(note);
-        function payNotReady(){
-          link.href = '#';
-          link.addEventListener('click', function(e){ e.preventDefault(); });
-          link.style.opacity = '.5'; link.style.pointerEvents = 'none';
-          vpaEl.textContent = "Payments aren't switched on yet — message us on WhatsApp instead.";
-        }
-        fetch(API_BASE + '/api/pay/link?amount=51&note=' + encodeURIComponent(note))
-          .then(function(r){ if(!r.ok) throw new Error('not ready'); return r.json(); })
-          .then(function(d){
-            if(!d.link){ payNotReady(); return; }
-            link.href = d.link;
-            vpaEl.textContent = d.vpa ? ('UPI ID: ' + d.vpa) : '';
-          })
-          .catch(payNotReady);
-        /* same WhatsApp business number the free reading used to show,
-           just with a payment-specific prefilled message - the reading is
-           no longer offered free over WhatsApp, only the paid report is */
-        var waBase = waLink ? waLink.split('?')[0] : '';
-        if(waBase){
-          var waBtn = payPanel.querySelector('#rd-pay-wa');
-          var msg = "Hi! I've paid \u20b951 for my full report"
-            + (formData.name ? (' (' + formData.name + ')') : '') + " \u2014 sending the screenshot now.";
-          waBtn.href = waBase + '?text=' + encodeURIComponent(msg);
-          waBtn.hidden = false;
-        }
-      };
-    }
+    if(pdfBtn && formData) pdfBtn.addEventListener('click', function(){ window.mhPay.buy(formData, pdfBtn); });
 
     var tabs = box.querySelectorAll('.ct-tab');
     for(var i=0;i<tabs.length;i++){
@@ -1602,7 +1521,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       tob:   document.getElementById('tob').value,
       place: document.getElementById('pob').value.trim(),
       phone: document.getElementById('wa').value.trim(),
-      whatsappOptIn: document.getElementById('waok').checked,
+      whatsappOptIn: false,   // WhatsApp sending is off for now
       website: (document.getElementById('hp') || {}).value || ''   /* honeypot */
     };
 
@@ -1615,7 +1534,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       return;
     }
     if(d.phone.length < 6){
-      alert('That WhatsApp number looks too short — please check it.');
+      alert('That phone number looks too short — please check it.');
       return;
     }
 
@@ -1676,7 +1595,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             };
           }catch(e){}
           if(window.mhSaveProfile) window.mhSaveProfile({name:d.name, dob:d.dob, tob:d.tob, place:d.place, phone:d.phone});
-          done(renderReading(reading), d, reading.whatsapp_link);
+          done(renderReading(reading), d);
         })
         .catch(function(){
           btn.disabled=false; btn.textContent='Get my reading';

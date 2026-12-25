@@ -1,8 +1,6 @@
 /* Automatic payment for the full report. Load after api.js.
 
-   mhPay.buy(details, button) -> Promise<boolean>
-     true   handled here (paid, or the buyer closed the window)
-     false  automatic payments are off: show the manual UPI panel
+   mhPay.buy(details, button) opens checkout, then shows the download link.
 
    The order token is kept on this device, so someone who closes the page
    after paying finds their report waiting when they come back. */
@@ -30,16 +28,18 @@
       document.body.appendChild(bar);
     }
     bar.textContent = "";
+    var got = false;
     var t = document.createElement("span"); t.textContent = text; bar.appendChild(t);
     if (order) {
       var a = document.createElement("a");
       a.className = "mh-pill"; a.textContent = "Download report";
       a.href = w.API_BASE + "/api/pay/order/" + encodeURIComponent(order) + "/report.pdf";
+      a.onclick = function () { got = true; };
       bar.appendChild(a);
     }
     var x = document.createElement("button");
     x.type = "button"; x.setAttribute("aria-label", "Dismiss"); x.textContent = "\u00d7";
-    x.onclick = function () { clearTimeout(timer); bar.remove(); bar = null; if (order) keep(null); };
+    x.onclick = function () { clearTimeout(timer); bar.remove(); bar = null; if (got) keep(null); };   // until downloaded, it comes back on the next visit
     bar.appendChild(x);
   }
 
@@ -101,8 +101,7 @@
       })
       .catch(function (e) {
         reset();
-        if (e.code === "unavailable") return false;
-        show(e.message); return true;
+        show(e.code === "unavailable" ? "Payments aren't available right now. Nothing was charged. Please try again later, or email hello@muhurata.com." : e.message);
       });
   }
 
