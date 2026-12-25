@@ -71,14 +71,31 @@
       .then(function (o) {
         return loadCheckout().then(function () {
           return new Promise(function (done) {
-            new w.Razorpay({
+            var failed = "";
+            var rzp = new w.Razorpay({
               key: o.key, order_id: o.razorpay_order_id, amount: o.amount, currency: "INR",
               name: "Muhurata", description: "Full report for " + d.name,
               prefill: { name: d.name, contact: d.phone },
               theme: { color: "#f4b52e" },
-              handler: function () { keep(o); reset(); follow(o, true); done(true); },
-              modal: { ondismiss: function () { keep(o); reset(); follow(o, false); done(true); } }
-            }).open();
+              handler: function (r) {
+                keep(o); reset(); show("Confirming your payment\u2026"); done(true);
+                w.mhApiFetch("/api/pay/order/" + encodeURIComponent(o.order) + "/verify", { anon: true, body: r })
+                  .then(function () { follow(o, true); })
+                  .catch(function (e) {
+                    if (e.status === 400) show("We couldn't verify this payment. If money left your account, email hello@muhurata.com.");
+                    else follow(o, true);   // a network slip: ask again rather than alarm them
+                  });
+              },
+              modal: { ondismiss: function () {
+                keep(o); reset(); done(true);
+                if (failed) show(failed); else follow(o, false);
+              } }
+            });
+            rzp.on("payment.failed", function (r) {
+              failed = "The payment didn't go through" + (r && r.error && r.error.description ? ": " + r.error.description : ".")
+                + " You can try again.";
+            });
+            rzp.open();
           });
         });
       })
