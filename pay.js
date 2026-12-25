@@ -1,0 +1,93 @@
+/* Automatic payment for the full report. Load after api.js.
+
+   mhPay.buy(details, button) -> Promise<boolean>
+     true   handled here (paid, or the buyer closed the window)
+     false  automatic payments are off: show the manual UPI panel
+
+   The order token is kept on this device, so someone who closes the page
+   after paying finds their report waiting when they come back. */
+(function (w) {
+  var KEY = "mh-report-order", bar = null, timer = null;
+
+  function saved() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
+  function keep(o) { try { o ? localStorage.setItem(KEY, JSON.stringify(o)) : localStorage.removeItem(KEY); } catch (e) {} }
+
+  function loadCheckout() {
+    if (w.Razorpay) return Promise.resolve();
+    return new Promise(function (ok, no) {
+      var s = document.createElement("script");
+      s.src = "https://checkout.razorpay.com/v1/checkout.js";
+      s.onload = ok;
+      s.onerror = function () { s.remove(); no(new Error("Couldn't open the payment window. Check your connection and try again.")); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function show(text, order) {
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.className = "mh-paybar"; bar.setAttribute("role", "status");
+      document.body.appendChild(bar);
+    }
+    bar.textContent = "";
+    var t = document.createElement("span"); t.textContent = text; bar.appendChild(t);
+    if (order) {
+      var a = document.createElement("a");
+      a.className = "mh-pill"; a.textContent = "Download report";
+      a.href = w.API_BASE + "/api/pay/order/" + encodeURIComponent(order) + "/report.pdf";
+      bar.appendChild(a);
+    }
+    var x = document.createElement("button");
+    x.type = "button"; x.setAttribute("aria-label", "Dismiss"); x.textContent = "\u00d7";
+    x.onclick = function () { clearTimeout(timer); bar.remove(); bar = null; if (order) keep(null); };
+    bar.appendChild(x);
+  }
+
+  /* justPaid: the buyer has just finished checkout, so say so while we wait
+     for confirmation. Otherwise stay silent unless there's something paid. */
+  function follow(o, justPaid, tries) {
+    clearTimeout(timer);
+    tries = tries || 0;
+    w.mhApiFetch("/api/pay/order/" + encodeURIComponent(o.order), { anon: true }).then(function (s) {
+      if (s.ready) { show("Your full report is ready.", o.order); return; }
+      if (s.paid) show("Payment received. Writing your report, about a minute or two\u2026");
+      else if (!justPaid) return;
+      else if (tries > 20) { show("Your bank is still confirming the payment. Come back to this page later and your report will be here."); return; }
+      else show("Confirming your payment\u2026");
+      timer = setTimeout(function () { follow(o, justPaid, tries + 1); }, 5000);
+    }).catch(function (e) {
+      if (e.status === 404) { keep(null); return; }
+      if (justPaid && tries < 20) timer = setTimeout(function () { follow(o, justPaid, tries + 1); }, 8000);
+    });
+  }
+
+  function buy(d, btn) {
+    var label = btn.querySelector("span") || btn, was = label.textContent;
+    btn.disabled = true; label.textContent = "Opening payment\u2026";
+    function reset() { btn.disabled = false; label.textContent = was; }
+    return w.mhApiFetch("/api/pay/order", { anon: true, body: {
+      name: d.name, dob: d.dob, tob: d.tob, place: d.place, phone: d.phone } })
+      .then(function (o) {
+        return loadCheckout().then(function () {
+          return new Promise(function (done) {
+            new w.Razorpay({
+              key: o.key, order_id: o.razorpay_order_id, amount: o.amount, currency: "INR",
+              name: "Muhurata", description: "Full report for " + d.name,
+              prefill: { name: d.name, contact: d.phone },
+              theme: { color: "#f4b52e" },
+              handler: function () { keep(o); reset(); follow(o, true); done(true); },
+              modal: { ondismiss: function () { keep(o); reset(); follow(o, false); done(true); } }
+            }).open();
+          });
+        });
+      })
+      .catch(function (e) {
+        reset();
+        if (e.code === "unavailable") return false;
+        show(e.message); return true;
+      });
+  }
+
+  w.mhPay = { buy: buy };
+  document.addEventListener("DOMContentLoaded", function () { var o = saved(); if (o && o.order) follow(o, false); });
+})(window);
