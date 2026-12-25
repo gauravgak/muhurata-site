@@ -599,3 +599,15 @@ body.nk-scroll-lock { overflow: hidden !important; position: fixed !important; w
   /* lift the Naksha button above the badge, staying on the right edge */
   .nk-fab { top: 38%; }
 }
+
+/* ── Declutter: fold the full chart away under the buy panel ──── */
+.rd-more { margin-top: 22px; border-top: 1px solid var(--rule); }
+.rd-more-t { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  list-style: none; cursor: pointer; padding: 16px 2px;
+  font-family: var(--font-heading); font-weight: 700; font-size: 16px; color: var(--brass); }
+.rd-more-t::-webkit-details-marker { display: none; }
+.rd-more-t svg { flex: none; transition: transform .2s ease; }
+.rd-more[open] .rd-more-t svg { transform: rotate(180deg); }
+.rd-more-in { padding-top: 2px; }
+/* the panel is the hero now, so give it a touch more presence */
+.done .rd-actions { margin-top: 18px; }
