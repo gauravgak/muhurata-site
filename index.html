@@ -1399,26 +1399,34 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       + '<div class="rd-planets">'+rows+'</div>'
       + '<div class="rd-actions">'
       +   '<div class="rd-teaser">'
-      +     '<p class="rd-teaser-kicker">What’s in your ₹51 report</p>'
-      +     '<ul class="rd-teaser-list">'
-      +       '<li>Money, work, love and health: what’s strong and what needs care</li>'
-      +       '<li>What to do about each, in plain words, no astrology terms</li>'
-      +       '<li>Your next few years: what each period is good for, and what to go easy on</li>'
-      +       '<li>Five actions for your next 30 days</li>'
-      +       '<li>Free, simple remedies. Nothing to buy</li>'
-      +     '</ul>'
+      +     '<p class="rd-teaser-kicker">Your full report</p>'
+      +     '<p class="rd-teaser-text">Written for your chart in simple words: your nature, money, work, love, studies and health. '
+      +       'What will be easier, what will be harder and when, and what you can do about it. Simple remedies included.</p>'
       +     '<div class="rd-teaser-sample">'
-      +       '<p class="rd-teaser-sample-label">Example of the advice inside</p>'
-      +       '<p class="rd-teaser-sample-h">Money: mixed</p>'
-      +       '<p class="rd-teaser-sample-text">Money comes in waves for you: some easy months, some tight ones. '
-      +       'What to be careful about: spending as if a good month will repeat. '
-      +       'What to do: build a cushion of three months of expenses, a little at a time.</p>'
+      +       '<p class="rd-teaser-sample-label">Example</p>'
+      +       '<p class="rd-teaser-sample-h">Money</p>'
+      +       '<p class="rd-teaser-sample-text">Money tends to come in waves for you. Some months feel comfortable and others feel tight, '
+      +       'and it isn’t always clear why. What hurts you is treating a good month as if it will repeat. Money looks easier in '
+      +       'February and July, and needs more patience in April. When it is flowing, put part of it aside until you have '
+      +       'three months of expenses saved.</p>'
       +     '</div>'
+      +   '</div>'
+      +   '<div class="rd-plans" role="radiogroup" aria-label="Choose a report">'
+      +     '<label class="rd-plan"><input type="radio" name="rd-plan" value="quarter" checked>'
+      +       '<span><b data-t="quarter">Your next 3 months</b><small data-d="quarter">Starting today</small>'
+      +       '<small>Every part of your life, then each month</small></span><strong data-p="quarter">₹51</strong></label>'
+      +     '<label class="rd-plan"><input type="radio" name="rd-plan" value="year">'
+      +       '<span><b data-t="year">Your full year</b><small data-d="year">12 months</small>'
+      +       '<small>The detailed one: about twice as long, with all 12 months</small></span><strong data-p="year">₹101</strong></label>'
+      +   '</div>'
+      +   '<div class="rd-voice" role="radiogroup" aria-label="Writing style"><span>Written in</span>'
+      +     '<label><input type="radio" name="rd-voice" value="plain" checked><span>Simple English</span></label>'
+      +     '<label><input type="radio" name="rd-voice" value="genz"><span>Gen Z style</span></label>'
       +   '</div>'
       +   '<button class="rd-pdf-btn" id="rd-pdf-btn" type="button">'
       +     '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v13m0 0-4-4m4 4 4-4M5 21h14"/></svg>'
-      +     '<span>Get my full report — ₹51</span></button>'
-      +     '<p class="rd-pay-note">Pay by UPI, card or netbanking through Razorpay. Your download link appears here a minute or two after payment. For adults 18 and over.</p>'
+      +     '<span id="rd-pdf-label">Get my report — ₹51</span></button>'
+      +     '<p class="rd-pay-note">Pay by UPI, card or netbanking through Razorpay. Your PDF appears here a few minutes after payment. For adults 18 and over.</p>'
       +   '<a class="rd-full-link" id="rd-full-link" href="#">'
       +     'See my free chart details &rarr;</a>'
       + '</div>'
@@ -1496,7 +1504,27 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     /* The full report is a paid PDF. pay.js takes the payment and shows the
        download link. */
     var pdfBtn = box.querySelector('#rd-pdf-btn');
-    if(pdfBtn && formData) pdfBtn.addEventListener('click', function(){ window.mhPay.buy(formData, pdfBtn); });
+    if(pdfBtn && formData){
+      var picked = function(n){ return box.querySelector('input[name="'+n+'"]:checked').value; };
+      var label = function(){
+        box.querySelector('#rd-pdf-label').textContent =
+          'Get my report \u2014 ' + box.querySelector('[data-p="'+picked('rd-plan')+'"]').textContent;
+      };
+      var radios = box.querySelectorAll('input[name="rd-plan"]');
+      for(var q=0;q<radios.length;q++) radios[q].addEventListener('change', label);
+      /* today's dates and prices, from the server that charges them */
+      window.mhApiFetch('/api/pay/plans', {anon:true}).then(function(r){
+        r.plans.forEach(function(p){
+          box.querySelector('[data-t="'+p.id+'"]').textContent = p.title;
+          box.querySelector('[data-d="'+p.id+'"]').textContent = p.dates;
+          box.querySelector('[data-p="'+p.id+'"]').textContent = '\u20b9' + p.rupees;
+        });
+        label();
+      }).catch(function(){});
+      pdfBtn.addEventListener('click', function(){
+        window.mhPay.buy(formData, pdfBtn, picked('rd-plan'), picked('rd-voice'));
+      });
+    }
 
     var tabs = box.querySelectorAll('.ct-tab');
     for(var i=0;i<tabs.length;i++){

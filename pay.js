@@ -1,6 +1,6 @@
 /* Automatic payment for the full report. Load after api.js.
 
-   mhPay.buy(details, button) opens checkout, then shows the download link.
+   mhPay.buy(details, button, plan, voice) opens checkout, then shows the download link.
 
    The order token is kept on this device, so someone who closes the page
    after paying finds their report waiting when they come back. */
@@ -50,7 +50,7 @@
     tries = tries || 0;
     w.mhApiFetch("/api/pay/order/" + encodeURIComponent(o.order), { anon: true }).then(function (s) {
       if (s.ready) { show("Your full report is ready.", o.order); return; }
-      if (s.paid) show("Payment received. Writing your report, about a minute or two\u2026");
+      if (s.paid) show("Payment received. Writing your report, this can take a few minutes\u2026");
       else if (!justPaid) return;
       else if (tries > 20) { show("Your bank is still confirming the payment. Come back to this page later and your report will be here."); return; }
       else show("Confirming your payment\u2026");
@@ -61,20 +61,20 @@
     });
   }
 
-  function buy(d, btn) {
+  function buy(d, btn, plan, voice) {
     var label = btn.querySelector("span") || btn, was = label.textContent;
     btn.disabled = true; label.textContent = "Opening payment\u2026";
     function reset() { btn.disabled = false; label.textContent = was; }
     /* sends the sign-in, so the owner can try test keys on the live site */
     return w.mhApiFetch("/api/pay/order", { body: {
-      name: d.name, dob: d.dob, tob: d.tob, place: d.place, phone: d.phone } })
+      name: d.name, dob: d.dob, tob: d.tob, place: d.place, phone: d.phone, plan: plan, voice: voice } })
       .then(function (o) {
         return loadCheckout().then(function () {
           return new Promise(function (done) {
             var failed = "";
             var rzp = new w.Razorpay({
               key: o.key, order_id: o.razorpay_order_id, amount: o.amount, currency: "INR",
-              name: "Muhurata", description: "Full report for " + d.name,
+              name: "Muhurata", description: (plan === "year" ? "Full year report for " : "3 month report for ") + d.name,
               prefill: { name: d.name, contact: d.phone },
               theme: { color: "#f4b52e" },
               handler: function (r) {
