@@ -220,6 +220,14 @@ header *{position:relative;z-index:1}
 .nk-upsell b{display:block;font-family:var(--font-heading,Georgia,serif);font-weight:400;color:var(--brass-lt);font-size:15px;margin-bottom:4px}
 
 @media (max-width:480px){.nk-panel{right:16px;left:16px;width:auto;bottom:16px}}
+
+.kundli-cta{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  margin:14px 0 6px;padding:16px 18px;border-radius:16px;text-decoration:none;color:#17110a;
+  background:linear-gradient(100deg,var(--brass,#f4b52e),#ffd15e);box-shadow:0 12px 30px -12px rgba(244,181,46,.6)}
+.kundli-cta b{display:block;font-family:var(--font-heading,Georgia,serif);font-size:16px;margin-bottom:3px}
+.kundli-cta span{font-size:13.5px;line-height:1.45}
+.kundli-cta-btn{flex:none;font-family:var(--font-heading,Georgia,serif);font-weight:700;font-size:15px;
+  background:#17110a;color:var(--brass,#f4b52e);padding:11px 18px;border-radius:999px;white-space:nowrap}
 </style>
 <link rel="stylesheet" href="theme.css">
 </head>
@@ -250,6 +258,11 @@ header *{position:relative;z-index:1}
 <!-- results -->
 <div class="wrap hide" id="results">
   <div class="tabbar" id="tabbar"></div>
+  <a class="kundli-cta" id="kundli-cta" href="index.html#get">
+    <span><b>Your chart is free. Your story isn't written here.</b>
+    Get the full report &mdash; what every placement means for your money, love, work and health, month by month, with remedies.</span>
+    <span class="kundli-cta-btn">Get my report &rarr;</span>
+  </a>
   <div id="panels"></div>
 </div>
 
@@ -307,7 +320,6 @@ header *{position:relative;z-index:1}
     {id:'ashtakvarga', label:'Ashtakvarga', render:renderAshtak},
     {id:'charts', label:'Charts', render:renderCharts},
     {id:'dasha', label:'Dasha', render:renderDasha},
-    {id:'report', label:'Report', render:renderReport},
   ];
 
   function buildTabs(){
@@ -472,46 +484,8 @@ header *{position:relative;z-index:1}
       '<div class="dasha-grid">'+cards+'</div></div>';
   }
 
-  // ---------- REPORT (LLM predictions) ----------
-  var PRED_SECTIONS=[
-    ['personality','Personality'],['career','Career'],['wealth','Wealth'],
-    ['relationships','Relationships'],['health','Health'],
-  ];
-  function renderReport(el){
-    el.innerHTML='<div class="card"><h3>Predictions</h3>'+
-      '<div class="pred-tabs" id="pred-tabs"></div>'+
-      '<div class="pred-body" id="pred-body"><span class="pred-loading">Select a section.</span></div>'+
-      '<div class="pred-note">These readings are generated from your actual chart placements. '+
-      'They take a few seconds the first time, then are saved.</div></div>';
-    var pt=$('pred-tabs');
-    PRED_SECTIONS.forEach(function(s,i){
-      var b=document.createElement('button'); b.className='chip'+(i===0?' on':''); b.textContent=s[1];
-      b.onclick=function(){ for(var j=0;j<pt.children.length;j++) pt.children[j].classList.remove('on'); b.classList.add('on'); loadPrediction(s[0]); };
-      pt.appendChild(b);
-    });
-    loadPrediction(PRED_SECTIONS[0][0]);
-  }
-  var predCache={}, predOpen='';
-  function loadPrediction(section){
-    var body=$('pred-body'); predOpen=section;
-    if(predCache[section]){ body.textContent=predCache[section]; return; }
-    body.innerHTML='<span class="pred-loading">Reading your chart…</span>';
-    /* /api/predictions spends LLM tokens, so it needs a signed-in account. */
-    window.mhApiFetch(API_BASE+'/api/predictions',{ body:{name:formData.name,dob:formData.dob,tob:formData.tob,place:formData.place,section:section} })
-      .then(function(j){ predCache[section]=j.text; if(predOpen===section) body.textContent=j.text; })
-      .catch(function(e){
-        if(predOpen!==section) return;   /* they've moved to another section */
-        if(e && e.code==='unauthorized'){
-          body.innerHTML='<span class="err">Sign in to read the long-form sections. </span>';
-          var b=document.createElement('button'); b.className='pt-btn'; b.textContent='Sign in with Google';
-          b.addEventListener('click',function(){ window.mhAuth.signInGoogle(); });
-          body.appendChild(b);
-        } else {
-          body.innerHTML='<span class="err">'+esc((window.MH_ERR&&window.MH_ERR[e.code])||e.message)+'</span>';
-        }
-      });
-  }
-
+  // Written predictions are a paid product now (the full report), so the
+  // free kundli page shows charts/dasha only and points to the report.
   // ---------- load ----------
   /* Reaching for the button starts the sum, so it is usually ready when the
      click lands. The same details are never asked for twice. */
@@ -734,7 +708,6 @@ header *{position:relative;z-index:1}
     if(tab==='ashtakvarga') return [{q:"What does Ashtakvarga show?",l:"What is Ashtakvarga?"},{q:"Which signs are strongest for me?",l:"My strongest signs?"},{q:"How to read bindu points?",l:"What are bindus?"}];
     if(tab==='charts') return [{q:"What is the navamsa chart for?",l:"What is navamsa?"},{q:"What does D10 say about my career?",l:"D10 and career?"},{q:"Why are there so many charts?",l:"Why so many charts?"}];
     if(tab==='dasha') return [{q:"What is my current dasha period?",l:"My current dasha?"},{q:"What will the next dasha bring?",l:"What is next?"},{q:"How long does each dasha last?",l:"Dasha lengths?"}];
-    if(tab==='report') return [{q:"Is this prediction reliable?",l:"Is this reliable?"},{q:"What should I focus on this year?",l:"Focus this year?"},{q:"What remedies help during my dasha?",l:"Any remedies?"}];
     return [{q:"What is a kundli?",l:"What is a kundli?"},{q:"What does my chart say about me?",l:"What does my chart say?"}];
   }
 
@@ -810,8 +783,7 @@ header *{position:relative;z-index:1}
     kp:          ['Naksha is looking', 'Curious what the KP cusps add to the picture? Ask me.'],
     ashtakvarga: ['Naksha is looking', 'Want me to explain what your Ashtakvarga scores actually mean?'],
     charts:      ['Naksha is looking', 'Want me to tell you what your D9 and other divisional charts show?'],
-    dasha:       ['Naksha is looking', "Want me to explain the planetary period you're in right now?"],
-    report:      ['Naksha is looking', 'Want me to talk through any part of this reading?']
+    dasha:       ['Naksha is looking', "Want me to explain the planetary period you're in right now?"]
   };
   var nudgeEl=null, nudgeTimer=null, nudgesOff=false;
   function clearNudge(){
