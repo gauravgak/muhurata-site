@@ -575,3 +575,27 @@ body.nk-scroll-lock { overflow: hidden !important; position: fixed !important; w
   background: var(--brass, #f4b52e); pointer-events: none; animation: rd-spark-fly .9s ease-out forwards; }
 @keyframes rd-spark-fly { to { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .rd-spark, #rd-sticky, .rd-pdf-btn.rd-pulse { animation: none; } }
+
+/* ── Payment success + clearing the Netlify badge (pay.js) ───── */
+/* the report-incoming / ready bar glows green once payment is through */
+.mh-paybar.is-good {
+  border-color: #4cc877;
+  box-shadow: 0 14px 40px rgba(0,0,0,.6), 0 0 0 1px #4cc877, 0 0 26px -4px color-mix(in srgb, #4cc877 70%, transparent);
+  animation: mh-good-glow 1.8s ease-in-out infinite;
+}
+.mh-paybar.is-good > span { color: #d9f6e2; }
+.mh-paybar.is-good .mh-pill { background: #4cc877; color: #06240f; }
+@keyframes mh-good-glow {
+  0%,100% { box-shadow: 0 14px 40px rgba(0,0,0,.6), 0 0 0 1px #4cc877, 0 0 20px -6px color-mix(in srgb, #4cc877 60%, transparent); }
+  50%     { box-shadow: 0 14px 40px rgba(0,0,0,.6), 0 0 0 1px #4cc877, 0 0 34px 0 color-mix(in srgb, #4cc877 80%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .mh-paybar.is-good { animation: none; } }
+
+/* The Netlify free badge sits in the bottom-right on mobile. Lift our
+   bottom bars above it and nudge the Naksha button up-left so nothing
+   covers it. (Best fixed for good by turning the badge off in Netlify.) */
+@media (max-width: 860px) {
+  .mh-paybar, #rd-sticky { bottom: calc(72px + env(safe-area-inset-bottom)); }
+  /* lift the Naksha button above the badge, staying on the right edge */
+  .nk-fab { top: 38%; }
+}

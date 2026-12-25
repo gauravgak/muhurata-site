@@ -21,12 +21,22 @@
     });
   }
 
-  function show(text, order) {
+  /* Once payment is through, take the buy options away — the picker, the
+     early button and the sticky bar — so the only thing left is the report. */
+  function hideBuyUI() {
+    ["#rd-sticky", ".rd-actions", ".rd-cta-early"].forEach(function (sel) {
+      var el = document.querySelector(sel);
+      if (el) el.style.display = "none";
+    });
+  }
+
+  function show(text, order, good) {
     if (!bar) {
       bar = document.createElement("div");
-      bar.className = "mh-paybar"; bar.setAttribute("role", "status");
+      bar.setAttribute("role", "status");
       document.body.appendChild(bar);
     }
+    bar.className = good ? "mh-paybar is-good" : "mh-paybar";
     bar.textContent = "";
     var got = false;
     var t = document.createElement("span"); t.textContent = text; bar.appendChild(t);
@@ -70,8 +80,8 @@
     clearTimeout(timer);
     tries = tries || 0;
     w.mhApiFetch("/api/pay/order/" + encodeURIComponent(o.order), { anon: true }).then(function (s) {
-      if (s.ready) { show("Your full report is ready.", o.order); sparkle(); return; }
-      if (s.paid) show("Payment received. Writing your report, this can take a few minutes\u2026");
+      if (s.ready) { hideBuyUI(); show("Your full report is ready.", o.order, true); sparkle(); return; }
+      if (s.paid) { hideBuyUI(); show("Payment received. Writing your report, this can take a few minutes\u2026", null, true); }
       else if (!justPaid) return;
       else if (tries > 20) { show("Your bank is still confirming the payment. Come back to this page later and your report will be here."); return; }
       else show("Confirming your payment\u2026");
@@ -90,6 +100,13 @@
     return w.mhApiFetch("/api/pay/order", { body: {
       name: d.name, dob: d.dob, tob: d.tob, place: d.place, phone: d.phone, plan: plan } })
       .then(function (o) {
+        // Admin (family) accounts get the report free — no checkout window.
+        if (o.admin) {
+          keep(o); reset(); hideBuyUI();
+          show("Generating your report\u2026 this can take a few minutes.", null, true);
+          follow(o, true);
+          return true;
+        }
         return loadCheckout().then(function () {
           return new Promise(function (done) {
             var failed = "";
@@ -99,7 +116,7 @@
               prefill: { name: d.name, contact: d.phone },
               theme: { color: "#f4b52e" },
               handler: function (r) {
-                keep(o); reset(); show("Confirming your payment\u2026"); done(true);
+                keep(o); reset(); hideBuyUI(); show("Confirming your payment\u2026"); done(true);
                 w.mhApiFetch("/api/pay/order/" + encodeURIComponent(o.order) + "/verify", { anon: true, body: r })
                   .then(function () { follow(o, true); })
                   .catch(function (e) {
