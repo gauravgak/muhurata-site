@@ -483,6 +483,16 @@ body.nk-scroll-lock { overflow: hidden !important; position: fixed !important; w
 .sw-tbl tr.is-best td { background: color-mix(in srgb, var(--brass) 14%, transparent); font-weight: 700; }
 .sw-tbl tr.is-best td:first-child { box-shadow: inset 3px 0 0 var(--brass); }
 
+/* ── Paid report status (pay.js) ───────────────────────────── */
+.mh-paybar {
+  position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 400;
+  display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100vw - 24px);
+  padding: 12px 10px 12px 18px; border: 1px solid var(--brass); border-radius: var(--radius-md);
+  background: #1c1813; color: #f6efe1; font-size: 15px; line-height: 1.4; box-shadow: 0 14px 40px rgba(0,0,0,.6);
+}
+.mh-paybar .mh-pill { white-space: nowrap; }
+.mh-paybar button { flex: none; width: 40px; height: 40px; border: 0; background: none; color: inherit; font-size: 22px; cursor: pointer; }
+
 /* iPhones zoom the whole page into any field with text under 16px, which
    pushed Naksha's Send button off the right edge. Keep this last. */
 @media (hover: none), (max-width: 860px) {

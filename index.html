@@ -641,6 +641,7 @@ button.go:disabled{opacity:.65;cursor:default}
 <link rel="preload" as="script" crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.74.0/dist/umd/supabase.min.js">
 <script src="auth.js"></script>
 <script src="api.js"></script>
+<script src="pay.js"></script>
 <script src="profile.js"></script>
 <script src="people.js"></script>
 <script src="cities.js"></script>
@@ -1526,7 +1527,8 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       fullLink.href = 'kundli.html?' + qs.toString();
     }
 
-    /* Full PDF report is now a paid unlock (\u20b951), collected manually:
+    /* Full PDF report is a paid unlock (\u20b951). pay.js takes the payment
+       and delivers it; if automatic payments are off, fall back to manual:
        pay by UPI, send a screenshot on WhatsApp, we send the report
        ourselves once we've checked it landed. Tapping the button reveals
        the pay panel rather than fetching anything. */
@@ -1535,6 +1537,10 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(pdfBtn && payPanel && formData){
       var payLoaded = false;
       pdfBtn.addEventListener('click', function(){
+        if(!payPanel.hidden){ payPanel.hidden = true; return; }
+        window.mhPay.buy(formData, pdfBtn).then(function(handled){ if(!handled) manualPay(); });
+      });
+      var manualPay = function(){
         var willOpen = payPanel.hidden;
         payPanel.hidden = !willOpen;
         if(!willOpen || payLoaded) return;
@@ -1570,7 +1576,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           waBtn.href = waBase + '?text=' + encodeURIComponent(msg);
           waBtn.hidden = false;
         }
-      });
+      };
     }
 
     var tabs = box.querySelectorAll('.ct-tab');
