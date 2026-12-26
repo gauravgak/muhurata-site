@@ -54,6 +54,8 @@ dialog[open]{animation:up .35s cubic-bezier(.22,.8,.24,1)}@keyframes up{from{tra
 dialog::backdrop{background:#000b}dialog h2{margin:0 0 4px;font-size:26px}dialog img{width:170px;border-radius:20px;display:block;margin:12px auto}
 dialog .go{width:100%;margin-top:10px}.plain{background:none;box-shadow:inset 0 0 0 2px var(--ink);width:100%;margin-top:10px;border-radius:99px;cursor:pointer;display:grid;place-items:center;text-decoration:none;min-height:48px}
 .ends{display:flex;justify-content:space-around;align-items:center;margin-top:8px}.ends a{min-height:46px;display:flex;align-items:center}
+.coffee{max-width:none;margin:0 20px 26px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center}.coffee a{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:99px;background:var(--bg2);text-decoration:none}
+#tip{margin-top:16px}#tip a{display:inline-flex;align-items:center;min-height:44px}
 .link{background:none;text-decoration:underline;cursor:pointer}
 footer{max-width:1080px;margin:auto;padding:0 20px 40px;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px}footer a{min-height:44px;display:flex;align-items:center}
 /* the same date and time wheel as the home page */
@@ -101,7 +103,8 @@ main{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "show" "loo
 <section class="buy"><div class="bar"><p id="msg" role="status"></p><div class="buys"><button class="go" id="buy" type="button">Get this one, ₹1</button><button class="go alt" id="all" type="button">All 8 designs, ₹49</button></div></div>
 <p class="fine" id="deal"></p></section>
 </main>
+<p class="coffee"><span>Liked our work?</span> <a href="https://razorpay.me/@muhurata" target="_blank" rel="noopener">Buy us a coffee ☕</a></p>
 <footer><a href="/">Home</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/?help=1">Need help?</a></footer>
-<dialog id="done"><h2 id="title">It’s yours</h2><p id="how"></p><img alt="Your finished wallpaper"><button class="go" id="keep" type="button">Save picture</button><button class="plain" id="more" type="button">All 8 designs, ₹49</button><button class="plain" id="share" type="button">Send this page to a friend</button><div class="ends"><a href="/#get">See your 2027</a><button class="link" id="shut" type="button">Close</button></div></dialog>
+<dialog id="done"><h2 id="title">It’s yours</h2><p id="how"></p><img alt="Your finished wallpaper"><button class="go" id="keep" type="button">Save picture</button><button class="plain" id="more" type="button">All 8 designs, ₹49</button><button class="plain" id="share" type="button">Send this page to a friend</button><p id="tip">Liked our work? <a href="https://razorpay.me/@muhurata" target="_blank" rel="noopener">Buy us a coffee ☕</a></p><div class="ends"><a href="/#get">See your 2027</a><button class="link" id="shut" type="button">Close</button></div></dialog>
 <script src="wall-sky.js"></script><script src="wall-designs.js"></script><script src="wall.js"></script>
 </body></html>

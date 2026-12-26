@@ -50,7 +50,8 @@
       if (t.length < 5) { err.textContent = "Please write a few words."; return; }
       btn.disabled = true; btn.textContent = "Sending\u2026";
       w.mhApiFetch("/api/pay/order/" + encodeURIComponent(token) + "/review", { anon: true, body: { stars: n, text: t, anonymous: o.querySelector("[name=rv-a]:checked").value === "1" } })
-        .then(function () { o.querySelector("form").innerHTML = "<p><b>Thank you!</b> This really helps us.</p>"; })
+        .then(function () { o.querySelector("form").innerHTML = "<p><b>Thank you!</b> This really helps us.</p>"
+          + (n >= 4 ? '<p>Liked our work? <a href="https://razorpay.me/@muhurata" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;color:#f4b52e">Buy us a coffee \u2615</a></p>' : ""); })
         .catch(function (x) { btn.disabled = false; btn.textContent = "Send my review"; err.textContent = x.message || "That didn't go through. Please try again."; });
     });
     d.documentElement.style.overflow = "hidden"; d.body.appendChild(o);
