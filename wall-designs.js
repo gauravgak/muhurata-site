@@ -171,7 +171,7 @@
 
   function number(d, p, u, o) {
     var s = '<rect width="430" height="932" fill="' + p.bg + '"/>', t = String(d.birthNo);
-    [[p.bg2, 44], [p.c, 30], [p.b, 15], [p.a, 0]].forEach(function (a) { s += T(CX + a[1] - 12, 722 + a[1] - 12, 580, a[0], t, "Rozha", 'stroke="' + p.bg + '" stroke-width="5" paint-order="stroke"'); });
+    [[p.bg2, 44], [p.c, 30], [p.b, 15], [p.a, 0]].forEach(function (a) { s += T(CX + a[1] - 22, 722 + a[1] - 12, 580, a[0], t, "Rozha", 'stroke="' + p.bg + '" stroke-width="5" paint-order="stroke"'); });
     s += T(CX, 794, 15, p.ink, "Born on the " + nth(d.d));
     return s + (o.words ? T(CX, 815, 11.5, p.dim, who(d)) : "");
   }
@@ -201,6 +201,6 @@
   w.mhPalettes = PL;
   w.mhWallpaper = function (id, d, pal, o) {
     var g = w.mhDesigns.filter(function (x) { return x[0] === id; })[0];
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 932" width="' + (o.w || 430) + '" height="' + (o.h || 932) + '">' + (o.css ? "<style>" + o.css + "</style>" : "") + g[2](d, PL[pal], "u" + (++uid), o) + (o.stamp ? stamp() : "") + "</svg>";
+    return '<svg xmlns="http://www.w3.org/2000/svg" font-style="normal" viewBox="0 0 430 932" width="' + (o.w || 430) + '" height="' + (o.h || 932) + '">' + (o.css ? "<style>" + o.css + "</style>" : "") + g[2](d, PL[pal], "u" + (++uid), o) + (o.stamp ? stamp() : "") + "</svg>";
   };
 })(typeof window === "undefined" ? globalThis : window);
