@@ -915,3 +915,8 @@ html[data-mode="wizard"] .rd-promise { color: #2f6b42 !important; }
   .mh-nav-links a, .mh-nav-right .mh-cta { white-space: nowrap; }
 }
 @media (min-width: 1121px) and (max-width: 1280px) { .mh-nav-links { gap: 0; } .mh-nav-links a { font-size: 14px; padding-left: 8px; padding-right: 8px; } }
+/* real sample pages, right above the buy button */
+.rd-sample { border-radius: var(--radius-md) !important; padding: 12px 12px 10px !important; }
+.rd-sample > span { display: block; }
+.rd-sm-p { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+.rd-sm-p img { width: 100%; height: auto; display: block; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
