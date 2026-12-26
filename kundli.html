@@ -589,7 +589,7 @@ header *{position:relative;z-index:1}
     <button class="nk-close" id="nk-close" type="button" aria-label="Close">&times;</button>
   </div>
   <div class="nk-body" id="nk-body">
-    <div class="nk-msg nk-bot"><p>Namaste. I’m Naksha — ask me about whatever you’re looking at, or anything about your chart.</p></div>
+    <div class="nk-msg nk-bot"><p>Namaste. I’m Naksha — ask me 1 question free today, about whatever you’re looking at or anything in your chart. After that it’s ₹10 a question.</p></div>
     <div class="nk-chips" id="nk-chips"></div>
   </div>
   <div class="nk-quota" id="nk-quota"></div>
@@ -755,7 +755,7 @@ header *{position:relative;z-index:1}
     if(window.mhTrack) mhTrack('naksha_ask');
     if(!(window.mhAuth && window.mhAuth.user())){
       addUserMsg(text);
-      addBotMsg("Sign in with Google to chat with me — 2 free questions a day, tied to your account.");
+      addBotMsg("Sign in with Google to chat with me — your first question today is free, tied to your account.");
       var sb=document.createElement('button');sb.className='nk-chip';sb.textContent='Sign in with Google';
       sb.addEventListener('click',function(){window.mhAuth.signInGoogle();});
       body.appendChild(sb);scrollBottom();

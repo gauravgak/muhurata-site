@@ -1434,7 +1434,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           setTimeout(function(){
             var tip = document.getElementById('nk-tip');
             if(!tip) return;
-            tip.querySelector('span').textContent = 'Want me to read this chart for you?';
+            tip.querySelector('span').textContent = 'Ask me 1 question about your chart, free';
             tip.classList.add('is-shown');
             tip.addEventListener('click', function(e){
               if(e.target.id === 'nk-tip-x') return;
@@ -1934,7 +1934,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   </div>
   <div class="nk-body" id="nk-body">
     <div class="nk-msg nk-bot">
-      <p>Namaste. I'm Naksha — ask me about your chart, today's horoscope, or how any of this works. Two free questions a day, then ₹10 each. Giving me your birth details doesn't count as a question.</p>
+      <p>Namaste. I'm Naksha — ask me 1 question free today: love, work, money, anything on your mind. Giving me your birth details doesn't count. After that it's ₹10 a question.</p>
     </div>
     <div class="nk-chips" id="nk-chips">
       <button class="nk-chip" data-q="What is my Ishta Devata?">What is an Ishta Devata?</button>
@@ -2172,7 +2172,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
        daily free limit real (a refresh can't reset it). */
     if(!(window.mhAuth && window.mhAuth.user())){
       addUserMsg(text);
-      addBotMsg("Sign in with Google to chat with me — you get 2 free questions a day, and your chart stays with your account.");
+      addBotMsg("Sign in with Google to chat with me — your first question today is free, and your chart stays with your account.");
       var b=document.createElement('button');
       b.className='nk-notify'; b.textContent='Sign in with Google';
       b.addEventListener('click', function(){ window.mhAuth.signInGoogle(); });
