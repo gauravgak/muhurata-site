@@ -94,8 +94,10 @@ summary{cursor:pointer;color:var(--ink2);font-size:13px}
     window.mhApiFetch('/api/admin/stats?days='+DAYS).then(function(s){
       return Promise.all([
         window.mhApiFetch('/api/admin/orders?limit=30').catch(function(){return [];}),
-        window.mhApiFetch('/api/admin/people?limit=200').catch(function(){return [];})
-      ]).then(function(r){ PEOPLE=r[1]||[]; render(s,r[0]); });
+        window.mhApiFetch('/api/admin/people?limit=200').catch(function(){return [];}),
+        window.mhApiFetch('/api/admin/help').catch(function(){return [];}),
+        window.mhApiFetch('/api/admin/reviews').catch(function(){return [];})
+      ]).then(function(r){ REV=r[3]||[]; PEOPLE=r[1]||[]; HELP=r[2]||[]; render(s,r[0]); });
     }).catch(function(e){
       if(e.code==='unauthorized') needSignIn();
       else if(e.status===403) gate('<h1>Not an admin account</h1><p class="note">This Google account isn\'t in ADMIN_EMAILS on Render. Sign in with your admin email, or add this one there.</p>');
@@ -153,7 +155,19 @@ summary{cursor:pointer;color:var(--ink2);font-size:13px}
     });
   }
 
-  var PEOPLE=[], WHO='all';
+  var PEOPLE=[], HELP=[], REV=[], WHO='all';
+  function reviewsHtml(){
+    if(!REV.length) return '<div class="card"><h2>Reviews</h2><p class="empty">No reviews yet. Tap \u201cAsk for a review\u201d next to a buyer below.</p></div>';
+    return '<div class="card"><h2>Reviews</h2><p class="sub">Show honest ones even when they aren\u2019t perfect. Hide only spam, abuse or private details.</p>'+REV.map(function(r){
+      return '<p style="margin:12px 0 0"><b>'+'\u2605'.repeat(r.stars)+'</b> '+esc(r.name||'Anonymous')+' \u00b7 '+planName(r.plan)+' '+(r.is_test?'<span class="tag">test or family: never shown</span>':r.shown?'<span class="tag ok">on the site</span>':'<span class="tag warn">waiting for you</span>')
+        +'<br>'+esc(r.text)+(r.is_test?'':'<br><button type="button" class="mk rs" data-id="'+esc(r.order_id)+'" data-on="'+(r.shown?0:1)+'" style="margin-top:6px">'+(r.shown?'Hide':'Show on the site')+'</button>')+'</p>'; }).join('')+'</div>';
+  }
+  function helpHtml(){
+    if(!HELP.length) return '';
+    return '<div class="card" style="border-color:#8a6a1e"><h2>People who need help ('+HELP.length+')</h2>'+HELP.map(function(h){
+      return '<p style="margin:12px 0 0"><b>'+esc(h.name||'No name')+'</b> \u00b7 '+esc(h.contact)+' \u00b7 <span class="tag">'+esc(when(h.created_at))+'</span><br>'+esc(h.message)
+        +'<br><button type="button" class="mk hd" data-id="'+h.id+'" style="margin-top:6px">Mark as done</button></p>'; }).join('')+'</div>';
+  }
   function funnelHtml(list){
     var mx=Math.max.apply(null, list.map(function(f){return f.n;}).concat([1]));
     return list.map(function(f,i){
@@ -238,7 +252,8 @@ summary{cursor:pointer;color:var(--ink2);font-size:13px}
           +'<td>'+esc(o.name)+'</td><td>'+planName(o.plan)+(free?' <span class="tag">free</span>':'')+'</td>'
           +'<td>'+st+(o.is_test?' <span class="tag">test or family</span>':'')+'</td>'
           +'<td>'+(o.ready?'<a href="'+esc(link)+'?view=admin" target="_blank" rel="noopener">See PDF</a>'
-            +(ph?' \u00b7 <a href="https://wa.me/'+ph+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">WhatsApp</a>':''):'')+'</td>'
+            +(ph?' \u00b7 <a href="https://wa.me/'+ph+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">WhatsApp</a>'
+              +(free||o.is_test?'':' \u00b7 <a href="https://wa.me/'+ph+'?text='+encodeURIComponent('Hi '+String(o.name||'').split(' ')[0]+', thank you for buying your report from Muhurata \ud83d\ude4f How was it? Please tell us honestly, it takes one minute. You can stay anonymous: https://muhurata.com/?review='+o.id)+'" target="_blank" rel="noopener">Ask for a review</a>'):''):'')+'</td>'
           +'<td>'+(free?'':'<button type="button" class="mk" data-id="'+esc(o.id)+'" data-on="'+(o.is_test?0:1)+'">'+(o.is_test?'Count it again':'Test or family')+'</button>')+'</td></tr>';
       }).join('')+'</tbody></table></div><p class="sub" style="margin-top:10px">Orders from before 26 Dec evening say \u201cnot opened yet\u201d even if they were, because we didn\u2019t record it then.</p>':'<p class="empty">No paid reports yet.</p>';
 
@@ -254,6 +269,7 @@ summary{cursor:pointer;color:var(--ink2);font-size:13px}
       +'<div class="tile"><div class="k">Visitors</div><div class="v">'+num(t.visitors)+'</div><div class="s">Today '+num(today.visits)+'</div></div>'
       +'<div class="tile"><div class="k">Cards shared</div><div class="v">'+num(t.star_shares+(t.match_shares||0))+'</div><div class="s">'+num(t.star_shares)+' star \u00b7 '+num(t.match_shares||0)+' match \u00b7 '+num(t.ref_visits)+' visits back</div></div>'
       +'</div>'
+      +helpHtml()+reviewsHtml()
       +'<div class="card"><h2>Paid orders</h2><p class="sub">Newest first. Make sure everyone got their report.</p>'+recent+'</div>'
       +'<div class="card"><h2>Where people drop off</h2><p class="sub">'+(s.funnel_since?'Counted from '+esc(when(s.funnel_since))+', when every step was being counted':esc(short(s.from))+' to '+esc(short(s.to)))+'</p>'+worstLeak(s.funnel)+'<div class="fun">'+fun+'</div>'
       +'<p class="sub" style="margin-top:12px">Closed the payment window without paying: <b>'+num(lk.checkout_closed||0)+'</b> \u00b7 Opened the sample: <b>'+num(lk.sample_opened||0)+'</b> \u00b7 Payment failed: <b>'+num(lk.payment_failed||0)+'</b></p></div>'
@@ -274,7 +290,11 @@ summary{cursor:pointer;color:var(--ink2);font-size:13px}
     app.querySelectorAll('.range button').forEach(function(b){ b.onclick=function(){ DAYS=+b.getAttribute('data-d'); load(); }; });
     wireTips(daily);
     wirePeople();
-    app.querySelectorAll('.mk').forEach(function(b){ b.onclick=function(){
+    app.querySelectorAll('.hd').forEach(function(b){ b.onclick=function(){ b.disabled=true;
+      window.mhApiFetch('/api/admin/help/'+b.getAttribute('data-id')+'/done',{body:{}}).then(load).catch(function(){ b.disabled=false; }); }; });
+    app.querySelectorAll('.rs').forEach(function(b){ b.onclick=function(){ b.disabled=true;
+      window.mhApiFetch('/api/admin/reviews/'+encodeURIComponent(b.getAttribute('data-id'))+'/show',{body:{on:b.getAttribute('data-on')==='1'}}).then(load).catch(function(){ b.disabled=false; }); }; });
+    app.querySelectorAll('.mk:not(.hd):not(.rs)').forEach(function(b){ b.onclick=function(){
       b.disabled=true;
       window.mhApiFetch('/api/admin/orders/'+encodeURIComponent(b.getAttribute('data-id'))+'/test',{body:{on:b.getAttribute('data-on')==='1'}})
         .then(load).catch(function(e){ b.disabled=false; b.textContent=e.message||'Try again'; });
