@@ -637,26 +637,12 @@ button.go:disabled{opacity:.65;cursor:default}
 <script src="cities.js"></script>
 <script src="wheelpicker.js"></script>
 <script src="nkdrag.js"></script>
-<script>
-(function(){
-  var saved=null;
-  try{ saved=localStorage.getItem('mh-theme'); }catch(e){}
-  if(!saved){
-    try{ saved = window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'; }catch(e){ saved='light'; }
-  }
-  document.documentElement.setAttribute('data-theme',saved);
-  document.addEventListener('DOMContentLoaded',function(){
-    var b=document.getElementById('thm'); if(!b) return;
-    b.addEventListener('click',function(){
-      var now=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
-      document.documentElement.setAttribute('data-theme',now);
-      try{ localStorage.setItem('mh-theme',now); }catch(e){}
-    });
-  });
-})();
-</script>
+<!-- The site is dark whatever the phone's own setting. wizard.js switches this
+     to light for the parchment look. Following the phone here once left dark
+     brown text on a black page. -->
+<script>document.documentElement.setAttribute('data-theme','dark');</script>
 <script src="wizard.js"></script>
-<link rel="stylesheet" href="theme.css?v=20261228">
+<link rel="stylesheet" href="theme.css?v=20261229">
 </head>
 <body>
 <div id="glow-trail"></div>
@@ -778,7 +764,7 @@ button.go:disabled{opacity:.65;cursor:default}
       <div>
         <p class="pull">★ Free chart · Remedy · Exact day</p>
         <h1>Your chart's been hiding something.</h1>
-        <p class="lede">Enter your birth details. Get a straight reading, the one remedy that fits you, and the day to do it. Free, in about a minute.</p>
+        <p class="lede">Enter your birth details. See what your chart says about you, and a first look at your year ahead. Free, in about a minute.</p>
         <div class="mh-proof" id="mh-proof"><span class="dot"></span> Free &nbsp;·&nbsp; No sign-up &nbsp;·&nbsp; <b>Naksha</b> is online now</div>
 
         <div class="card" id="card">
@@ -799,7 +785,7 @@ button.go:disabled{opacity:.65;cursor:default}
               <div class="ac-wrap"><input id="pob" type="text" placeholder="City or town, and state"><div class="ac-list" id="pob-ac"></div></div>
             </div>
             <div class="field">
-              <label for="wa">Phone number</label>
+              <label for="wa">Phone number <small class="opt">optional</small></label>
               <input id="wa" type="tel" inputmode="numeric" placeholder="+91">
             </div>
             <input type="text" id="hp" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0">
@@ -1268,7 +1254,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
    starting the next pass that early makes an endless, gapless loop. */
 (function(){
   var FADE=6, btn=document.getElementById('snd'), menu=document.getElementById('nav-music');
-  var pair=null, now=0, on=false;
+  var pair=null, now=0, on=false, KEY='mh-music';
   function show(){
     btn.classList.toggle('on',on); btn.setAttribute('aria-pressed',String(on));
     btn.title=on?'Stop music':'Play music'; btn.setAttribute('aria-label',btn.title);
@@ -1283,7 +1269,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     });
     return a;
   }
-  btn.addEventListener('click',function(){
+  function toggle(){
     if(!pair){
       pair=[make(),make()];
       /* iPhones only let a player start by itself if a tap has started it
@@ -1294,7 +1280,16 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     on=!on; show();
     if(on) pair[now].play().catch(function(){ on=false; show(); });
     else pair.forEach(function(a){ a.pause(); });
+  }
+  btn.addEventListener('click',function(){
+    toggle();
+    try{ localStorage.setItem(KEY, on?'on':'off'); }catch(e){}
   });
+  /* "Get my reading" starts it, unless this person has ever switched it off */
+  window.mhMusic={ start:function(){
+    var off=false; try{ off=localStorage.getItem(KEY)==='off'; }catch(e){}
+    if(!on && !off) toggle();
+  } };
   menu.addEventListener('click',function(e){ e.preventDefault(); btn.click(); });
   /* never keep playing in a tab nobody is looking at */
   document.addEventListener('visibilitychange',function(){
@@ -1366,6 +1361,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function renderReading(d){
     var r=d.reading;
+    var hook = d.hook || {lines:[r.summary]};
     window.__mhLastReading = d;
     var rows = d.positions.map(function(p){
       return '<div class="rd-p">'
@@ -1396,51 +1392,46 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       + '<div class="rd-hi"><span>Lagna</span><b>'+withEn(d.ascendant.sign)+'</b>'
       + '<span>Moon</span><b>'+withEn(d.moon_sign)+'</b>'
       + '<span>Nakshatra</span><b>'+esc(d.birth_nakshatra)+'</b></div>'
-      + '<p class="rd-summary">'+esc(r.summary)+'</p>'
-      // The buy panel sits right after the hook. The longer reading and the
-      // full chart move below it, and the chart folds away to keep it light.
+      + '<p class="rd-summary">'+esc(hook.lines.join(' '))+'</p>'
+      /* Short on purpose: a true taste, then the report. The peek is the real
+         opening of one month; the bars below it are only bars, not hidden text. */
+      + (hook.peek ? '<div class="rd-peek">'
+      +     '<p class="rd-peek-k">'+esc(hook.peek.title)+' \u00b7 '+esc(hook.peek.month)+'</p>'
+      +     '<p class="rd-peek-t">'+esc(hook.peek.text)+'</p>'
+      +     '<div class="rd-peek-bars" aria-hidden="true"><i></i><i></i><i></i></div>'
+      +     '<p class="rd-peek-l">\ud83d\udd12 The reason, what to do, and every other month are in your report</p>'
+      +   '</div>' : '')
       + '<div class="rd-actions">'
-      +   '<div class="rd-teaser">'
-      +     '<p class="rd-teaser-kicker">Your full report</p>'
-      +     '<p class="rd-teaser-text">Written for your chart in simple words: your nature, money, work, love, studies and health. '
-      +       'What will be easier, what will be harder and when, and what you can do about it. With simple remedies, your kundli chart and your dasha.</p>'
-      +     '<div class="rd-teaser-sample">'
-      +       '<p class="rd-teaser-sample-label">Example</p>'
-      +       '<p class="rd-teaser-sample-h">October 2027: love</p>'
-      +       '<p class="rd-teaser-sample-text">Please be careful this month, because Mars is passing through your house of love. '
-      +       'You may have fights with your partner, and a third person may interfere. Tell your partner what is hurting you, '
-      +       'and try not to get angry. Chant “Om Hanumate Namah” 11 times daily. It will give you some relief.</p>'
-      +     '</div>'
-      +   '</div>'
+      +   '<p class="rd-teaser-kicker">Your full report</p>'
+      +   '<p class="rd-inside">Your nature, money, work, love, studies and health in simple words. Good and hard months, simple remedies, your kundli and dasha.</p>'
       +   '<div class="rd-plans" role="radiogroup" aria-label="Choose a report">'
       +     '<label class="rd-plan"><input type="radio" name="rd-plan" value="quarter" checked>'
-      +       '<span><b data-t="quarter">Your next 3 months</b><small data-d="quarter">Starting today</small>'
-      +       '<small>Every part of your life, then each month</small></span><strong data-p="quarter">₹51</strong></label>'
+      +       '<span><b data-t="quarter">Your next 3 months</b><small data-d="quarter">Starting today</small></span>'
+      +       '<strong data-p="quarter">₹51</strong></label>'
       +     '<label class="rd-plan"><input type="radio" name="rd-plan" value="year">'
       +       '<span><b data-t="year">Your full year</b><small data-d="year">12 months</small>'
-      +       '<small>The detailed one: about twice as long, with all 12 months</small></span><strong data-p="year">₹101</strong></label>'
+      +       '<small>The detailed one, about twice as long</small></span><strong data-p="year">₹101</strong></label>'
       +   '</div>'
+      +   '<div class="rd-phone" hidden><label for="rd-ph">Your phone number</label>'
+      +     '<input id="rd-ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91">'
+      +     '<p class="rd-ph-err" role="alert"></p></div>'
       +   '<button class="rd-pdf-btn" id="rd-pdf-btn" type="button">'
       +     '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v13m0 0-4-4m4 4 4-4M5 21h14"/></svg>'
       +     '<span id="rd-pdf-label">Get my report — ₹51</span></button>'
       +     '<p class="rd-pay-note">Pay by UPI, card or netbanking through Razorpay. Your PDF appears here a few minutes after payment. For adults 18 and over.</p>'
-      +   '<a class="rd-full-link" id="rd-full-link" href="#">'
-      +     'Open my detailed kundli page &rarr;</a>'
       + '</div>'
       + '<div class="rd-cards">'
       +   '<button class="rd-star" type="button"><span>\u2728 Your star card</span><small>Your sign, its power, your planets</small></button>'
       +   '<button class="rd-match" type="button"><span>\ud83d\udc9e Check your match</span><small>You and your person, as a card</small></button>'
       + '</div>'
-      + '<h3>Your personality</h3><p>'+esc(r.lagna)+'</p>'
-      + (r.watch ? '<h3>Things to watch</h3><p>'+esc(r.watch)+'</p>' : '')
       + '<details class="rd-more">'
-      +   '<summary class="rd-more-t"><span>See your full chart and planets</span>'
+      +   '<summary class="rd-more-t"><span>See your free chart and planets</span>'
       +     '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></summary>'
       +   '<div class="rd-more-in">'
-      +     '<h3>Work and health</h3><p>'+esc(r.health)+'</p>'
       +     chartBlock
       +     '<h3>Positions</h3>'
       +     '<div class="rd-planets">'+rows+'</div>'
+      +     '<a class="rd-full-link" id="rd-full-link" href="#">Open my detailed kundli page &rarr;</a>'
       +   '</div>'
       + '</details>'
       + '</div>';
@@ -1544,8 +1535,23 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         });
         label();
       }).catch(function(){});
+      /* no phone on the form? ask here, where there's a reason to give it */
+      var phBox = box.querySelector('.rd-phone'), ph = box.querySelector('#rd-ph'), phErr = box.querySelector('.rd-ph-err');
+      if(!formData.phone){
+        phBox.hidden = false;
+        ph.value = (window.mhProfile && window.mhProfile.phone) || '';
+        ph.addEventListener('input', function(){ phErr.textContent = ''; });
+      }
       pdfBtn.addEventListener('click', function(){
         if(window.mhTrack) window.mhTrack('buy_click', {plan: picked('rd-plan')});
+        if(!phBox.hidden){
+          var v = ph.value.trim();
+          if(v.replace(/\D/g,'').length < 8 || v.length > 20){
+            phErr.textContent = 'Please add your phone number, so we can find your report if anything goes wrong.';
+            ph.focus(); return;
+          }
+          formData.phone = v;
+        }
         window.mhPay.buy(formData, pdfBtn, picked('rd-plan'));
       });
 
@@ -1626,18 +1632,20 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       website: (document.getElementById('hp') || {}).value || ''   /* honeypot */
     };
 
-    if(!d.name || !d.dob || !d.tob || !d.place || !d.phone){
-      alert('Please fill in every field. Time of birth matters most.');
+    if(!d.name || !d.dob || !d.tob || !d.place){
+      alert('Please fill in your name, date, time and place of birth. Only the phone number is optional.');
       return;
     }
     if(!window.mhValidDate(d.dob)){
       alert('That date of birth does not look right. Please check the year.');
       return;
     }
-    if(d.phone.length < 6){
-      alert('That phone number looks too short — please check it.');
+    if(d.phone && d.phone.length < 6){
+      alert('That phone number looks too short. Please check it, or leave it empty.');
       return;
     }
+
+    if(window.mhMusic) window.mhMusic.start();   // inside the tap, or phones block it
 
     var first = d.name.split(' ')[0];
     var lastErr = null;
@@ -1697,7 +1705,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
               practice:r.practice
             };
           }catch(e){}
-          if(window.mhSaveProfile) window.mhSaveProfile({name:d.name, dob:d.dob, tob:d.tob, place:d.place, phone:d.phone});
+          if(window.mhSaveProfile) window.mhSaveProfile({name:d.name, dob:d.dob, tob:d.tob, place:d.place, phone:d.phone || (window.mhProfile && window.mhProfile.phone) || ''});
           done(renderReading(reading), d);
         })
         .catch(function(){
