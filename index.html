@@ -631,6 +631,7 @@ button.go:disabled{opacity:.65;cursor:default}
 <script src="track.js"></script>
 <script src="pay.js"></script>
 <script src="recharge.js"></script>
+<script src="sample.js" defer></script>
 <script src="starcard.js" defer></script>
 <script src="profile.js"></script>
 <script src="people.js"></script>
@@ -642,7 +643,7 @@ button.go:disabled{opacity:.65;cursor:default}
      brown text on a black page. -->
 <script>document.documentElement.setAttribute('data-theme','dark');</script>
 <script src="wizard.js"></script>
-<link rel="stylesheet" href="theme.css?v=20261231">
+<link rel="stylesheet" href="theme.css?v=20270101">
 </head>
 <body>
 <div id="glow-trail"></div>
@@ -1341,17 +1342,10 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       + '<span>Moon</span><b>'+withEn(d.moon_sign)+'</b>'
       + '<span>Nakshatra</span><b>'+esc(d.birth_nakshatra)+'</b></div>'
       + '<p class="rd-summary">'+esc(hook.lines.join(' '))+'</p>'
-      /* Short on purpose: a true taste, then the report. The peek is the real
-         opening of one month; the bars below it are only bars, not hidden text. */
-      + (hook.peek ? '<div class="rd-peek">'
-      +     '<p class="rd-peek-k">'+esc(hook.peek.title)+' \u00b7 '+esc(hook.peek.month)+'</p>'
-      +     '<p class="rd-peek-t">'+esc(hook.peek.text)+'</p>'
-      +     '<div class="rd-peek-bars" aria-hidden="true"><i></i><i></i><i></i></div>'
-      +     '<p class="rd-peek-l">\ud83d\udd12 The reason, what to do, and every other month are in your report</p>'
-      +   '</div>' : '')
+      /* Short on purpose: a true taste, then the prices at once. Only about half
+         of the readers used to scroll far enough to see them. */
       + '<div class="rd-actions">'
-      +   '<p class="rd-teaser-kicker">Your full report</p>'
-      +   '<p class="rd-inside">Your nature, money, work, love, studies and health in simple words. Good and hard months, simple remedies, your kundli and dasha.</p>'
+      + (hook.peek ? '<p class="rd-peek-1"><b>'+esc(hook.peek.month)+':</b> '+esc(hook.peek.text)+' <span>\ud83d\udd12 Why, and what to do? It\u2019s in your report.</span></p>' : '')
       +   '<div class="rd-plans" role="radiogroup" aria-label="Choose a report">'
       +     '<label class="rd-plan"><input type="radio" name="rd-plan" value="quarter" checked>'
       +       '<span><b data-t="quarter">Your next 3 months</b><small data-d="quarter">Starting today</small></span>'
@@ -1369,9 +1363,11 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       +   '<div class="rd-phone" hidden><label for="rd-ph">Your phone number</label>'
       +     '<input id="rd-ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91">'
       +     '<p class="rd-ph-err" role="alert"></p></div>'
+      +   '<button class="rd-sample" type="button">\ud83d\udc40 See a sample report</button>'
       +   '<button class="rd-pdf-btn" id="rd-pdf-btn" type="button">'
       +     '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v13m0 0-4-4m4 4 4-4M5 21h14"/></svg>'
       +     '<span id="rd-pdf-label">Get my report — ₹51</span></button>'
+      +     '<p class="rd-promise">\u2714 If your report doesn\u2019t reach you within 24 hours, you get all your money back.</p>'
       +     '<p class="rd-pay-note">Pay by UPI, card or netbanking through Razorpay. Your PDF appears here a few minutes after payment. For adults 18 and over.</p>'
       + '</div>'
       + '<div class="rd-cards">'
@@ -1500,6 +1496,8 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         }
         label(); if(syncPrice) syncPrice();
       }).catch(function(){});
+      box.querySelector('.rd-sample').addEventListener('click', window.mhSample);
+
       /* no phone on the form? ask here, where there's a reason to give it */
       var phBox = box.querySelector('.rd-phone'), ph = box.querySelector('#rd-ph'), phErr = box.querySelector('.rd-ph-err');
       if(!formData.phone){
@@ -1765,6 +1763,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         + '<label for="mm-ph">Your phone number</label><input id="mm-ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91">'
         + '<p class="rd-ph-err" role="alert"></p>'
         + '<button class="rd-pdf-btn" type="button"><span>Get our report \u2014 \u20b9'+r.match+'</span></button>'
+        + '<p class="rd-promise">\u2714 If your report doesn\u2019t reach you within 24 hours, you get all your money back.</p>'
         + '<p class="rd-pay-note">Pay by UPI, card or netbanking through Razorpay. Your PDF appears here a few minutes after payment. Both people must be 18 or over.</p>';
       var old=mout.querySelector('.mm-buy'); if(old) old.remove();
       mout.insertBefore(el, mout.querySelector('.koot'));

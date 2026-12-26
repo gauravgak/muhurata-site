@@ -60,6 +60,7 @@ table.people td,table.people th{white-space:nowrap}
 table.people td small{color:var(--ink2)}
 .who{flex-wrap:wrap;margin:0 0 12px}
 #csv{margin-left:auto}
+.mk{font:inherit;font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid #3a3226;background:none;color:var(--ink2);cursor:pointer}
 details{margin-top:10px}
 summary{cursor:pointer;color:var(--ink2);font-size:13px}
 .note{font-size:12.5px;color:var(--ink2);line-height:1.5}
@@ -226,7 +227,7 @@ summary{cursor:pointer;color:var(--ink2);font-size:13px}
       +s.refs.map(function(r){return '<tr><td><code>'+esc(r.ref)+'</code></td><td class="n">'+num(r.visits)+'</td><td class="n">'+num(r.readings)+'</td><td class="n">'+num(r.paid)+'</td><td class="n">'+inr(r.revenue)+'</td></tr>';}).join('')+'</tbody></table>'
       :'<p class="empty">No one has arrived from a shared star card yet.</p>';
     var API=window.API_BASE||(window.MH_CONFIG&&window.MH_CONFIG.API_BASE)||'';
-    var recent=(orders&&orders.length)?'<div class="scroll"><table class="people"><thead><tr><th>When</th><th>Name</th><th>Report</th><th>Status</th><th>Send it yourself</th></tr></thead><tbody>'
+    var recent=(orders&&orders.length)?'<div class="scroll"><table class="people"><thead><tr><th>When</th><th>Name</th><th>Report</th><th>Status</th><th>Send it yourself</th><th>Don\u2019t count</th></tr></thead><tbody>'
       +orders.map(function(o){
         var free=String(o.rzp_order_id||'').indexOf('admin_')===0;
         var link=API+'/api/pay/order/'+encodeURIComponent(o.id)+'/report.pdf';
@@ -235,9 +236,10 @@ summary{cursor:pointer;color:var(--ink2);font-size:13px}
         var st=!o.ready?'<span class="tag warn">being written</span>':o.opened_at?'<span class="tag ok">opened</span>':'<span class="tag warn">not opened yet</span>';
         return '<tr><td>'+esc(when(o.paid_at))+'</td>'
           +'<td>'+esc(o.name)+'</td><td>'+planName(o.plan)+(free?' <span class="tag">free</span>':'')+'</td>'
-          +'<td>'+st+'</td>'
+          +'<td>'+st+(o.is_test?' <span class="tag">test or family</span>':'')+'</td>'
           +'<td>'+(o.ready?'<a href="'+esc(link)+'?view=admin" target="_blank" rel="noopener">See PDF</a>'
-            +(ph?' \u00b7 <a href="https://wa.me/'+ph+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">WhatsApp</a>':''):'')+'</td></tr>';
+            +(ph?' \u00b7 <a href="https://wa.me/'+ph+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">WhatsApp</a>':''):'')+'</td>'
+          +'<td>'+(free?'':'<button type="button" class="mk" data-id="'+esc(o.id)+'" data-on="'+(o.is_test?0:1)+'">'+(o.is_test?'Count it again':'Test or family')+'</button>')+'</td></tr>';
       }).join('')+'</tbody></table></div><p class="sub" style="margin-top:10px">Orders from before 26 Dec evening say \u201cnot opened yet\u201d even if they were, because we didn\u2019t record it then.</p>':'<p class="empty">No paid reports yet.</p>';
 
     app.innerHTML=
@@ -253,8 +255,8 @@ summary{cursor:pointer;color:var(--ink2);font-size:13px}
       +'<div class="tile"><div class="k">Cards shared</div><div class="v">'+num(t.star_shares+(t.match_shares||0))+'</div><div class="s">'+num(t.star_shares)+' star \u00b7 '+num(t.match_shares||0)+' match \u00b7 '+num(t.ref_visits)+' visits back</div></div>'
       +'</div>'
       +'<div class="card"><h2>Paid orders</h2><p class="sub">Newest first. Make sure everyone got their report.</p>'+recent+'</div>'
-      +'<div class="card"><h2>Where people drop off</h2><p class="sub">'+esc(short(s.from))+' to '+esc(short(s.to))+'</p>'+worstLeak(s.funnel)+'<div class="fun">'+fun+'</div>'
-      +'<p class="sub" style="margin-top:12px">Closed the payment window without paying: <b>'+num(lk.checkout_closed||0)+'</b> \u00b7 Payment failed: <b>'+num(lk.payment_failed||0)+'</b></p></div>'
+      +'<div class="card"><h2>Where people drop off</h2><p class="sub">'+(s.funnel_since?'Counted from '+esc(when(s.funnel_since))+', when every step was being counted':esc(short(s.from))+' to '+esc(short(s.to)))+'</p>'+worstLeak(s.funnel)+'<div class="fun">'+fun+'</div>'
+      +'<p class="sub" style="margin-top:12px">Closed the payment window without paying: <b>'+num(lk.checkout_closed||0)+'</b> \u00b7 Opened the sample: <b>'+num(lk.sample_opened||0)+'</b> \u00b7 Payment failed: <b>'+num(lk.payment_failed||0)+'</b></p></div>'
       +'<div class="card"><h2>Customers</h2><p class="sub">Everyone who made a free reading (newest 200). Tap a phone number to open WhatsApp.</p><div id="people"></div></div>'
       +(nfun?'<div class="card"><h2>Naksha chat</h2><p class="sub">From opening the chat to buying questions</p>'+worstLeak(s.naksha_funnel)+'<div class="fun">'+nfun+'</div>'
         +'<p class="sub" style="margin-top:12px">'+num(t.recharges||0)+' recharges \u00b7 '+inr(t.recharge_revenue||0)+' \u00b7 closed the payment window: <b>'+num(lk.recharge_closed||0)+'</b></p></div>':'')
@@ -272,6 +274,11 @@ summary{cursor:pointer;color:var(--ink2);font-size:13px}
     app.querySelectorAll('.range button').forEach(function(b){ b.onclick=function(){ DAYS=+b.getAttribute('data-d'); load(); }; });
     wireTips(daily);
     wirePeople();
+    app.querySelectorAll('.mk').forEach(function(b){ b.onclick=function(){
+      b.disabled=true;
+      window.mhApiFetch('/api/admin/orders/'+encodeURIComponent(b.getAttribute('data-id'))+'/test',{body:{on:b.getAttribute('data-on')==='1'}})
+        .then(load).catch(function(e){ b.disabled=false; b.textContent=e.message||'Try again'; });
+    }; });
   }
 
   (window.mhAuth && window.mhAuth.ready ? window.mhAuth.ready : Promise.resolve()).then(function(){

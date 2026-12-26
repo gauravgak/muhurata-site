@@ -845,3 +845,21 @@ svg text { font-family: var(--font-body) !important; }
 .mm-buy .rd-ph-err { margin: -4px 0 12px; font-size: 13.5px; color: var(--brass); }
 .mm-buy .rd-pay-note { margin: 12px 0 0; font-size: 13px; }
 html[data-mode="wizard"] .mm-buy input { background: #fbf3df !important; color: #2e1f12 !important; }
+
+/* ── Prices right after the reading, sample pages, promise ────── */
+.done .rd-actions .rd-peek-1 { margin: 0 0 14px !important; font-size: 15.5px !important; line-height: 1.5 !important; }
+.rd-peek-1 b { color: var(--brass); }
+.rd-peek-1 span { font-weight: 600; }
+.done .rd-actions .rd-plans { margin: 0 0 16px; gap: 10px; }
+.done .rd-plan { padding-top: 12px; padding-bottom: 12px; }
+.rd-sample { display: block; width: 100%; min-height: 46px; margin: 0 0 12px; border: 1px solid var(--brass); border-radius: var(--pill); background: transparent; color: var(--brass); font-size: 15px; font-weight: 700; cursor: pointer; }
+.done .rd-promise, .mm-buy .rd-promise { margin: 14px 0 0 !important; text-align: center; font-size: 14.5px !important; font-weight: 600; line-height: 1.45 !important; color: #8fd6a5 !important; }
+html[data-mode="wizard"] .rd-promise { color: #2f6b42 !important; }
+.sm-ov { position: fixed; inset: 0; z-index: 2100; display: flex; flex-direction: column; background: #0c0906; color: #f6efe1; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.sm-top { display: flex; align-items: center; justify-content: space-between; padding: 10px 10px 10px 18px; font-size: 17px; }
+.sm-top button { width: 46px; height: 46px; border: 0; background: none; color: inherit; font-size: 30px; line-height: 1; cursor: pointer; }
+.sm-row { flex: 1; min-height: 0; display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px max(18px, calc(50vw - 240px)); -webkit-overflow-scrolling: touch; }
+.sm-row figure { flex: 0 0 min(84vw, 480px); margin: 0; scroll-snap-align: center; display: flex; flex-direction: column; min-height: 0; }
+.sm-row img { width: 100%; height: auto; max-height: calc(100% - 34px); object-fit: contain; object-position: top; border-radius: 10px; background: #2a2114; }
+.sm-row figcaption { padding: 8px 0 0; text-align: center; font-size: 14px; }
+.sm-note { margin: 0; padding: 10px 20px 14px; text-align: center; font-size: 13px; line-height: 1.45; color: #cdbf9f; }
