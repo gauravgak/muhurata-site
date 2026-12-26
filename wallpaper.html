@@ -6,7 +6,7 @@
 <meta property="og:image" content="https://muhurata.com/og-image.png"><meta property="og:url" content="https://muhurata.com/wallpaper">
 <link rel="icon" href="muhurata-lotus.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/rozha.woff2" as="font" type="font/woff2" crossorigin>
-<script src="config.js"></script><script src="auth.js"></script><script src="api.js"></script><script src="track.js"></script><script src="cities.js"></script>
+<script src="config.js"></script><script src="auth.js"></script><script src="api.js"></script><script src="track.js"></script><script src="cities.js"></script><script src="wheelpicker.js"></script>
 <style>
 @font-face{font-family:Rozha;src:url(fonts/rozha.woff2) format("woff2");font-display:swap}
 @font-face{font-family:RozhaD;src:url(fonts/rozha-dev.woff2) format("woff2");font-display:swap}
@@ -14,66 +14,94 @@
 /* The page takes the colours of the wallpaper being made. */
 :root{--bg:#2c1c57;--bg2:#3d2a70;--ink:#ffeedd;--dim:#c9aed6;--a:#ffc46b;--dark:#26124a;--sch:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Hind,system-ui,sans-serif;overflow-x:clip;transition:background .3s}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Hind,system-ui,sans-serif;overflow-x:clip;transition:background-color .4s,color .4s}
 a{color:inherit}h1{font:400 clamp(32px,5vw,48px)/1.05 Rozha,Georgia,serif;margin:0 0 6px;text-wrap:balance}
 h2{font:400 21px/1.2 Rozha,Georgia,serif;margin:26px 0 10px}p{margin:0;max-width:52ch}
 input,button{font:inherit;color:inherit;min-height:46px;border-radius:14px;border:0}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 header{max-width:1080px;margin:auto;padding:16px 20px 0;display:flex;justify-content:space-between;align-items:center}
 header a{text-decoration:none;min-height:44px;display:flex;align-items:center}header a:first-child{font:400 22px Rozha,serif}
-main{max-width:1080px;margin:auto;padding:16px 20px 48px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px 56px;align-items:start}
-.phone{position:sticky;top:20px;width:100%;max-width:320px;margin:8px auto;aspect-ratio:430/932;border-radius:46px;overflow:hidden;box-shadow:0 0 0 8px #15131a,0 26px 50px #0006;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#art{height:100%}.phone svg{display:block;width:100%;height:100%;pointer-events:none}
-.time{position:absolute;inset:8% 0 auto;text-align:center;font:600 15px/1.2 system-ui,sans-serif;pointer-events:none}
+main{max-width:1080px;margin:auto;padding:16px 20px 48px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);grid-template-areas:"show title" "show looks" "show who" "show buy";grid-template-rows:auto auto auto 1fr;gap:0 56px;align-items:start}
+.title{grid-area:title}.show{grid-area:show;position:sticky;top:20px}.looks{grid-area:looks}.who{grid-area:who}.buy{grid-area:buy}
+.phone{position:relative;width:100%;max-width:320px;margin:8px auto 0;aspect-ratio:430/932;border-radius:46px;overflow:hidden;background:var(--bg2);box-shadow:0 0 0 8px #15131a,0 26px 50px #0006;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y;isolation:isolate}
+#art,.lay{position:absolute;inset:0}.lay svg{display:block;width:100%;height:100%;pointer-events:none}
+.lay{transition:transform .42s cubic-bezier(.22,.8,.24,1),opacity .42s ease;will-change:transform,opacity}
+.lay.fade{opacity:0}.lay.right{transform:translateX(100%)}.lay.left{transform:translateX(-100%)}
+.time{position:absolute;inset:8% 0 auto;text-align:center;font:600 15px/1.2 system-ui,sans-serif;pointer-events:none;transition:color .4s}
 .time b{display:block;font-size:68px;line-height:1;letter-spacing:-2px}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stamp{position:relative;margin:18px auto 0;text-align:center;font-size:15px}.stamp b{display:block;font-weight:500;color:var(--ink)}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pick,.sw button,.form input,.wp-trigger,.go,.plain{transition:background-color .4s,color .4s,box-shadow .2s,transform .15s}
 .pick{padding:8px 4px 6px;background:var(--bg2);border-radius:18px;cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;font-size:14px;line-height:1.2}
-.pick svg{width:62px;height:134px;border-radius:9px;display:block}
+.pick:active,.go:active,.sw button:active{transform:scale(.97)}
+.pick i{display:block;width:62px;height:134px;border-radius:9px;overflow:hidden;transition:opacity .2s}.pick svg{display:block;width:100%;height:100%}
 .pick[aria-pressed=true],.sw [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ink)}
 .sw{display:flex;flex-wrap:wrap;gap:10px}
 .sw button{background:var(--bg2);border-radius:99px;padding:0 16px 0 8px;display:flex;align-items:center;gap:9px;cursor:pointer;font-size:15px}
 .sw i{width:30px;height:30px;border-radius:50%;flex:none}
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-label{font-size:14px;display:grid;gap:4px}
-.form input{background:var(--bg2);padding:0 14px;width:100%;font-size:16px;color-scheme:var(--sch);-webkit-appearance:none;appearance:none}
-::placeholder{color:var(--ink);opacity:.62}
+label,.lab{font-size:14px;display:grid;gap:4px}
+.form input,.wp-trigger{background:var(--bg2);padding:0 14px;width:100%;font-size:16px;color:var(--ink);text-align:left;min-height:50px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.form input{cursor:text;-webkit-appearance:none;appearance:none}::placeholder{color:var(--ink);opacity:.62}.wp-trigger:not(.has-value){color:color-mix(in srgb,var(--ink) 62%,transparent)}
 .tog{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;margin-top:10px;width:fit-content}
 .tog input{width:22px;min-height:22px;height:22px;accent-color:var(--a)}
-.go{background:var(--a);color:var(--dark);padding:0 30px;min-height:54px;border-radius:99px;font-size:17px;cursor:pointer;margin-top:14px}
-.buys{display:flex;flex-wrap:wrap;gap:0 12px}.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}[hidden]{display:none!important}.ends{display:flex;justify-content:space-around;align-items:center;margin-top:8px}.ends a{min-height:46px;display:flex;align-items:center}
+.buys{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}.go{background:var(--a);color:var(--dark);padding:0 28px;min-height:54px;border-radius:99px;font-size:17px;cursor:pointer}
+.alt{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}[hidden]{display:none!important}
 .go:disabled{opacity:.6;cursor:default}.fine{font-size:14px;margin-top:10px}
-#msg{margin-top:8px;font-size:15px;min-height:1.5em}
+#msg{margin-top:10px;font-size:15px}#msg:empty{display:none}
 dialog{border:0;border-radius:26px;padding:22px;background:var(--bg2);color:var(--ink);text-align:center;width:min(92vw,360px);max-height:94vh;overflow:auto}
+dialog[open]{animation:up .35s cubic-bezier(.22,.8,.24,1)}@keyframes up{from{transform:translateY(40px);opacity:0}}
 dialog::backdrop{background:#000b}dialog h2{margin:0 0 4px;font-size:26px}dialog img{width:170px;border-radius:20px;display:block;margin:12px auto}
 dialog .go{width:100%;margin-top:10px}.plain{background:none;box-shadow:inset 0 0 0 2px var(--ink);width:100%;margin-top:10px;border-radius:99px;cursor:pointer;display:grid;place-items:center;text-decoration:none;min-height:48px}
+.ends{display:flex;justify-content:space-around;align-items:center;margin-top:8px}.ends a{min-height:46px;display:flex;align-items:center}
 .link{background:none;text-decoration:underline;cursor:pointer}
 footer{max-width:1080px;margin:auto;padding:0 20px 40px;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px}footer a{min-height:44px;display:flex;align-items:center}
+/* the same date and time wheel as the home page */
+.wp-overlay{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:#0009;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.wp-overlay.is-open{opacity:1;visibility:visible}
+.wp-sheet{width:100%;max-width:440px;background:var(--bg2);border-radius:28px 28px 0 0;padding-bottom:env(safe-area-inset-bottom);overflow:hidden;transform:translateY(100%);transition:transform .35s cubic-bezier(.22,.8,.24,1)}
+.wp-overlay.is-open .wp-sheet{transform:none}
+.wp-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px 22px}.wp-title{font:400 21px Rozha,serif}
+.wp-done{background:var(--a);color:var(--dark);border-radius:99px;padding:0 26px;cursor:pointer}
+.wp-cols{display:flex;height:210px;position:relative;padding:0 16px;margin-bottom:18px}
+.wp-hl{position:absolute;top:84px;left:16px;right:16px;height:42px;border-radius:14px;background:color-mix(in srgb,var(--ink) 14%,transparent);pointer-events:none}
+.wp-col{flex:1;height:210px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent);mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent)}
+.wp-col::-webkit-scrollbar{display:none}.wp-spacer{height:84px}
+.wp-item{height:42px;line-height:42px;text-align:center;scroll-snap-align:center;font-size:17px;opacity:.6;transition:opacity .1s,transform .1s}.wp-item.is-sel{opacity:1;transform:scale(1.18)}
+@media(min-width:640px){.wp-overlay{align-items:center}.wp-sheet{border-radius:28px;transform:translateY(30px)}}
 .mh-ac{position:fixed;z-index:50;display:none;max-height:300px;overflow-y:auto;padding:6px;border-radius:16px;background:var(--bg2);box-shadow:0 0 0 2px var(--ink),0 18px 40px #0006}
 .mh-ac.on{display:block}.mh-ac-i{display:flex;align-items:baseline;gap:8px;padding:11px 12px;border-radius:10px;cursor:pointer}.mh-ac-i.on,.mh-ac-i:hover{background:var(--bg)}.mh-ac-i small{font-size:13px;color:var(--dim)}
-@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}.phone{position:relative;top:0;max-width:236px;border-radius:36px}.time b{font-size:50px}.time{font-size:12px}}
-@media(max-width:480px){.pick svg{width:54px;height:117px}.pick{font-size:13px;border-radius:15px}.grid{gap:8px}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:760px){
+main{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "show" "looks" "who" "buy";grid-template-rows:none;padding-top:4px}
+.title{text-align:center}.title p{margin:auto}h1{font-size:29px}h2{margin:22px 0 10px}.show{position:static}
+.phone{width:min(58vw,23svh);min-width:190px;border-radius:34px;box-shadow:0 0 0 6px #15131a,0 18px 36px #0006;margin-top:16px}.time b{font-size:44px}.time{font-size:11px}.stamp{margin-top:14px;font-size:14px}
+.looks h2:first-child{display:none}
+.strip{display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin:14px -20px 0;padding:2px 20px 6px;scrollbar-width:none}.strip::-webkit-scrollbar{display:none}
+.pick{flex:0 0 84px;scroll-snap-align:center;font-size:13px}.pick i{width:54px;height:117px}
+.sw{flex-wrap:nowrap;overflow-x:auto;margin:0 -20px;padding:2px 20px 6px;scrollbar-width:none}.sw::-webkit-scrollbar{display:none}.sw button{flex:none}
+.bar{position:sticky;bottom:0;z-index:5;margin:0 -20px;padding:10px 20px calc(12px + env(safe-area-inset-bottom));background:var(--bg);transition:background-color .4s;box-shadow:0 -14px 18px -6px var(--bg)}
+.buy{display:contents}.buy .fine{order:9}.buys{flex-wrap:nowrap;gap:10px;margin:0}.buys .go{flex:1;padding:0 8px;font-size:16px;min-height:52px}#msg{margin:0 0 8px;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
 </style></head><body>
 <header><a href="/">Muhurata</a><a href="/#get">Free kundli</a></header>
 <main>
-<div class="phone"><div id="art" role="img" aria-label="Preview of your wallpaper"></div><div class="time" id="clock" aria-hidden="true">Friday 1 January<b>9:41</b></div></div>
-<section>
-<h1>Your birth sky, on your phone</h1><p>Put in your birth details, pick a design, and take it home. Your first one is ₹1.</p>
-<h2>Whose is it?</h2>
+<div class="title"><h1>Your birth sky, on your phone</h1><p>Pick a design, add your birth details, and take it home. Your first one is ₹1.</p></div>
+<div class="show"><div class="phone" id="phone"><div id="art" role="img" aria-label="Preview of your wallpaper"></div><div class="time" id="clock" aria-hidden="true">Friday 1 January<b>9:41</b></div></div>
+<p class="stamp" id="stamp">The muhurata.com stamp goes away when you pay.</p></div>
+<section class="looks"><h2>Design</h2><div class="strip" id="designs"></div><h2>Colour</h2><div class="sw" id="colours"></div></section>
+<section class="who"><h2>Whose is it?</h2>
 <div class="form">
 <label>Name<input id="who" maxlength="18" placeholder="Aarav" autocomplete="off"></label>
 <label>City of birth<input id="w-pob" data-place placeholder="Jaipur, Rajasthan" autocomplete="off"></label>
-<label>Birth date<input id="bdate" type="date" min="1930-01-01"></label>
-<label>Birth time<input id="btime" type="time"></label>
+<div class="lab"><span id="l-date">Birth date</span><button type="button" class="wp-trigger" data-target="bdate" data-kind="date" aria-labelledby="l-date t-date" id="t-date">Pick a date</button><input type="hidden" id="bdate"></div>
+<div class="lab"><span id="l-time">Birth time</span><button type="button" class="wp-trigger" data-target="btime" data-kind="time" aria-labelledby="l-time t-time" id="t-time">Pick a time</button><input type="hidden" id="btime"></div>
 </div>
-<label class="tog"><input type="checkbox" id="words" checked>Show name and birth date</label>
-<h2>Design</h2><div class="grid" id="designs"></div>
-<h2>Colour</h2><div class="sw" id="colours"></div>
-<div class="buys"><button class="go" id="buy" type="button">Download this one for ₹1</button><button class="go alt" id="all" type="button">Get all 8 designs for ₹49</button></div><p id="msg" role="status"></p>
-<p class="fine" id="deal"></p>
-<p class="fine">The stamp and clock are only on the preview. Yours comes clean, in full phone size.</p>
-</section></main>
+<label class="tog"><input type="checkbox" id="words" checked>Show name and birth date</label></section>
+<section class="buy"><div class="bar"><p id="msg" role="status"></p><div class="buys"><button class="go" id="buy" type="button">Get this one, ₹1</button><button class="go alt" id="all" type="button">All 8 designs, ₹49</button></div></div>
+<p class="fine" id="deal"></p></section>
+</main>
 <footer><a href="/">Home</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/?help=1">Need help?</a></footer>
-<dialog id="done"><h2 id="title">It’s yours</h2><p id="how"></p><img alt="Your finished wallpaper"><button class="go" id="keep" type="button">Save picture</button><button class="plain" id="more" type="button">Get all 8 designs for ₹49</button><button class="plain" id="share" type="button">Send this page to a friend</button><div class="ends"><a href="/#get">See your 2027</a><button class="link" id="shut" type="button">Close</button></div></dialog>
+<dialog id="done"><h2 id="title">It’s yours</h2><p id="how"></p><img alt="Your finished wallpaper"><button class="go" id="keep" type="button">Save picture</button><button class="plain" id="more" type="button">All 8 designs, ₹49</button><button class="plain" id="share" type="button">Send this page to a friend</button><div class="ends"><a href="/#get">See your 2027</a><button class="link" id="shut" type="button">Close</button></div></dialog>
 <script src="wall-sky.js"></script><script src="wall-designs.js"></script><script src="wall.js"></script>
 </body></html>

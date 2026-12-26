@@ -7,7 +7,7 @@
   var SAMPLE = { who: "Aarav", date: "2003-04-09", time: "05:52", city: "Jaipur", lat: 26.92, lon: 75.79 };
   var st = { design: "sky", pal: "dawn" }, spot = null, birth = null, timer = 0, busy = false;
   var phone = /iPhone|iPad|Android/.test(navigator.userAgent);
-  $("bdate").max = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  var TODAY = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 
   function get(k) { try { return JSON.parse(w.localStorage.getItem(k)); } catch (e) { return null; } }
   function set(k, v) { try { w.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -15,7 +15,7 @@
 
   /* What is on screen. Empty boxes are filled from the made-up example. */
   function spec() {
-    var dt = $("bdate").value, ok = dt >= "1930" && dt <= $("bdate").max;
+    var dt = $("bdate").value, ok = dt >= "1930" && dt <= TODAY;
     return { design: st.design, pal: st.pal, words: $("words").checked, year: YEAR, who: $("who").value.trim() || ($("bdate").value ? "" : SAMPLE.who),
       date: ok ? dt : SAMPLE.date, time: $("btime").value || SAMPLE.time, city: spot ? spot.city : SAMPLE.city, lat: spot ? spot.lat : SAMPLE.lat, lon: spot ? spot.lon : SAMPLE.lon };
   }
@@ -35,36 +35,69 @@
   /* The first picture on this phone is Rs 1. After that it is the pack. */
   function buttons() {
     var s = spec(), mine = owned(s), first = !walls().length;
-    $("buy").textContent = mine ? (pack(s) ? "Download" : "Download again") : first ? "Download this one for \u20b91" : "Get all 8 designs for \u20b949";
+    $("buy").textContent = mine ? (pack(s) ? "Download" : "Download again") : first ? "Get this one, \u20b91" : "All 8 designs, \u20b949";
     $("all").hidden = mine ? pack(s) : !first;
+    $("stamp").textContent = mine ? "Paid. Your download has no stamp." : "The muhurata.com stamp goes away when you pay.";
     $("deal").textContent = pack(s) ? "All 8 designs and 7 colours are yours for this birth date. Pick any and tap Download."
       : first ? "Your first wallpaper is \u20b91. The pack has all 8 designs in all 7 colours for one person." : "The pack has all 8 designs in all 7 colours for one person. Download them whenever you like.";
   }
 
-  function preview() {
-    var s = spec(), p = w.mhPalettes[st.pal];
+  /* The preview. A new design slides in, a new colour fades in, and typing just updates. */
+  function preview(how) {
+    var s = spec(), p = w.mhPalettes[st.pal], art = $("art"), old = art.lastElementChild, lay = d.createElement("div");
     birth = born(s);
-    $("art").innerHTML = w.mhWallpaper(st.design, birth, st.pal, { words: s.words, stamp: true });
+    lay.className = "lay"; lay.innerHTML = w.mhWallpaper(st.design, birth, st.pal, { words: s.words, stamp: true });
     $("clock").style.color = /^(sky|moon|phases|moonyear)$/.test(st.design) ? "#fff" : p.ink;
     if (!busy) buttons();
+    while (art.children.length > 1) art.firstElementChild.remove();
+    if (!old || !how) { art.textContent = ""; art.appendChild(lay); return; }
+    lay.classList.add(how); art.appendChild(lay); void lay.offsetWidth; lay.classList.remove(how);
+    if (how !== "fade") old.classList.add(how === "right" ? "left" : "right");
+    setTimeout(function () { if (old.parentNode && old !== art.lastElementChild) old.remove(); }, 460);
   }
-  function paint() {
-    preview();
+  /* The small pictures: drawn once, and again only when the colour or the birth changes. */
+  function thumbs() {
+    w.mhDesigns.forEach(function (x) { $("d-" + x[0]).firstElementChild.innerHTML = w.mhWallpaper(x[0], birth, st.pal, { words: false }); });
+  }
+  function colours() {
     var p = w.mhPalettes[st.pal], r = d.documentElement.style;
     ["bg", "bg2", "ink", "dim", "a", "dark"].forEach(function (k) { r.setProperty("--" + k, p[k]); });
-    r.setProperty("--sch", parseInt(p.bg.slice(1, 3), 16) > 200 ? "light" : "dark");
-    $("designs").innerHTML = w.mhDesigns.map(function (x) { return '<button type="button" class="pick" id="d-' + x[0] + '" aria-pressed="' + (x[0] === st.design) + '">' + w.mhWallpaper(x[0], birth, st.pal, { words: false }) + "<span>" + x[1] + "</span></button>"; }).join("");
-    $("colours").innerHTML = Object.keys(w.mhPalettes).map(function (k) { var q = w.mhPalettes[k]; return '<button type="button" id="c-' + k + '" aria-pressed="' + (k === st.pal) + '"><i style="background:conic-gradient(' + q.bg + " 0 34%," + q.a + " 0 67%," + q.b + ' 0)"></i>' + q.label + "</button>"; }).join("");
   }
-  function soon() { preview(); clearTimeout(timer); timer = setTimeout(paint, 350); }
-  function pick(e) {
-    var b = e.target.closest("button"); if (!b) return;
-    st[b.id.charAt(0) === "d" ? "design" : "pal"] = b.id.slice(2); $("msg").textContent = "";
-    paint(); $(b.id).focus({ preventScroll: true });
+  function build() {
+    $("designs").innerHTML = w.mhDesigns.map(function (x) { return '<button type="button" class="pick" id="d-' + x[0] + '"><i></i><span>' + x[1] + "</span></button>"; }).join("");
+    $("colours").innerHTML = Object.keys(w.mhPalettes).map(function (k) { var q = w.mhPalettes[k]; return '<button type="button" id="c-' + k + '"><i style="background:conic-gradient(' + q.bg + " 0 34%," + q.a + " 0 67%," + q.b + ' 0)"></i>' + q.label + "</button>"; }).join("");
+    pressed(); colours(); preview(); thumbs();
   }
-  $("designs").addEventListener("click", pick); $("colours").addEventListener("click", pick);
-  ["who", "bdate", "btime"].forEach(function (i) { $(i).addEventListener("input", soon); });
-  $("words").addEventListener("change", preview);
+  function pressed() {
+    [["designs", "d-" + st.design], ["colours", "c-" + st.pal]].forEach(function (x) {
+      [].forEach.call($(x[0]).children, function (b) { b.setAttribute("aria-pressed", String(b.id === x[1])); });
+    });
+  }
+  function centre(b) {                                       // keep the picked one in view, without moving the page
+    var box = b.parentNode; if (box.scrollWidth > box.clientWidth) box.scrollTo({ left: b.offsetLeft - box.offsetLeft - (box.clientWidth - b.offsetWidth) / 2, behavior: "smooth" });
+  }
+  function soon() { preview(); clearTimeout(timer); timer = setTimeout(thumbs, 350); }
+  function names() { return w.mhDesigns.map(function (x) { return x[0]; }); }
+  function design(id) {
+    if (id === st.design) return;
+    var n = names(), on = n.indexOf(id) > n.indexOf(st.design);
+    st.design = id; $("msg").textContent = ""; pressed(); centre($("d-" + id)); preview(on ? "right" : "left");
+  }
+  $("designs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) design(b.id.slice(2)); });
+  $("colours").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b || b.id.slice(2) === st.pal) return;
+    st.pal = b.id.slice(2); $("msg").textContent = ""; pressed(); centre(b); colours(); preview("fade"); setTimeout(thumbs, 60);
+  });
+  /* Swipe the phone to go through the designs. */
+  var x0 = null, y0 = 0;
+  $("phone").addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  $("phone").addEventListener("touchend", function (e) {
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0, n = names(), i = n.indexOf(st.design) + (dx < 0 ? 1 : -1); x0 = null;
+    if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) && n[i]) design(n[i]);
+  });
+  ["who", "bdate", "btime"].forEach(function (i) { $(i).addEventListener(i === "who" ? "input" : "change", soon); });
+  $("words").addEventListener("change", function () { preview(); });
 
   /* The city, looked up once chosen. */
   var asked = "";
@@ -178,8 +211,8 @@
   }
   function want(plan) {
     var need = [["bdate", "your birth date"], ["btime", "your birth time"], ["w-pob", "your city of birth"]].filter(function (x) { return !$(x[0]).value.trim(); })[0];
-    if (need) { $("msg").textContent = "First add " + need[1] + ", so the picture is really yours."; $(need[0]).focus(); return; }
-    if ($("bdate").value < "1930" || $("bdate").value > $("bdate").max) { $("msg").textContent = "Please check the birth date."; $("bdate").focus(); return; }
+    if (need) { $("msg").textContent = "First add " + need[1] + ", so the picture is really yours."; if (need[0] === "w-pob") $("w-pob").focus(); else $(need[0] === "bdate" ? "t-date" : "t-time").click(); return; }
+    if ($("bdate").value < "1930" || $("bdate").value > TODAY) { $("msg").textContent = "Please check the birth date."; $("t-date").click(); return; }
     lock(true);
     findCity().then(function () {
       var s = spec();
@@ -192,7 +225,7 @@
   /* From the "it's yours" sheet: the pack for the person that picture was made for. */
   $("more").addEventListener("click", function () { $("done").close(); if (last) { lock(true); pay(last, "all"); } });
 
-  track("wall_open"); paint();
+  track("wall_open"); build();
   var open = get("mh-wall-open");
   if (open && open.order) ask(open).then(function (r) { if (r.paid && r.look === open.look) paid(open); }).catch(function (e) { if (e.status === 404) set("mh-wall-open", null); });
 })(window, document);
