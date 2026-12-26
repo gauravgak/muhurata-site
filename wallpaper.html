@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Your birth sky as a phone wallpaper, ₹1 | Muhurata</title>
-<meta name="description" content="Turn your birth moon, kundli and numbers into a phone wallpaper. Eight designs, seven colours, ₹1 each.">
+<meta name="description" content="Turn your birth moon, kundli and numbers into a phone wallpaper. Eight designs, seven colours. Your first one is ₹1.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta property="og:title" content="Your birth sky, on your phone"><meta property="og:description" content="Eight wallpapers made from your birth date. ₹1 each.">
+<meta property="og:title" content="Your birth sky, on your phone"><meta property="og:description" content="Eight wallpapers made from your birth date. Your first one is ₹1.">
 <meta property="og:image" content="https://muhurata.com/og-image.png"><meta property="og:url" content="https://muhurata.com/wallpaper">
 <link rel="icon" href="muhurata-lotus.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/rozha.woff2" as="font" type="font/woff2" crossorigin>
@@ -40,6 +40,7 @@ label{font-size:14px;display:grid;gap:4px}
 .tog{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;margin-top:10px;width:fit-content}
 .tog input{width:22px;min-height:22px;height:22px;accent-color:var(--a)}
 .go{background:var(--a);color:var(--dark);padding:0 30px;min-height:54px;border-radius:99px;font-size:17px;cursor:pointer;margin-top:14px}
+.buys{display:flex;flex-wrap:wrap;gap:0 12px}.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}[hidden]{display:none!important}.ends{display:flex;justify-content:space-around;align-items:center;margin-top:8px}.ends a{min-height:46px;display:flex;align-items:center}
 .go:disabled{opacity:.6;cursor:default}.fine{font-size:14px;margin-top:10px}
 #msg{margin-top:8px;font-size:15px;min-height:1.5em}
 dialog{border:0;border-radius:26px;padding:22px;background:var(--bg2);color:var(--ink);text-align:center;width:min(92vw,360px);max-height:94vh;overflow:auto}
@@ -57,7 +58,7 @@ footer{max-width:1080px;margin:auto;padding:0 20px 40px;display:flex;flex-wrap:w
 <main>
 <div class="phone"><div id="art" role="img" aria-label="Preview of your wallpaper"></div><div class="time" id="clock" aria-hidden="true">Friday 1 January<b>9:41</b></div></div>
 <section>
-<h1>Your birth sky, on your phone</h1><p>Put in your birth details, pick a design, and take it home for ₹1.</p>
+<h1>Your birth sky, on your phone</h1><p>Put in your birth details, pick a design, and take it home. Your first one is ₹1.</p>
 <h2>Whose is it?</h2>
 <div class="form">
 <label>Name<input id="who" maxlength="18" placeholder="Aarav" autocomplete="off"></label>
@@ -68,10 +69,11 @@ footer{max-width:1080px;margin:auto;padding:0 20px 40px;display:flex;flex-wrap:w
 <label class="tog"><input type="checkbox" id="words" checked>Show name and birth date</label>
 <h2>Design</h2><div class="grid" id="designs"></div>
 <h2>Colour</h2><div class="sw" id="colours"></div>
-<button class="go" id="buy" type="button">Download for ₹1</button><p id="msg" role="status"></p>
+<div class="buys"><button class="go" id="buy" type="button">Download this one for ₹1</button><button class="go alt" id="all" type="button">Get all 8 designs for ₹49</button></div><p id="msg" role="status"></p>
+<p class="fine" id="deal"></p>
 <p class="fine">The stamp and clock are only on the preview. Yours comes clean, in full phone size.</p>
 </section></main>
 <footer><a href="/">Home</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/?help=1">Need help?</a></footer>
-<dialog id="done"><h2>It’s yours</h2><p id="how"></p><img alt="Your finished wallpaper"><button class="go" id="keep" type="button">Save picture</button><button class="plain" id="share" type="button">Send this page to a friend</button><a class="plain" href="/#get">See what 2027 holds for you</a><button class="link" id="shut" type="button">Close</button></dialog>
+<dialog id="done"><h2 id="title">It’s yours</h2><p id="how"></p><img alt="Your finished wallpaper"><button class="go" id="keep" type="button">Save picture</button><button class="plain" id="more" type="button">Get all 8 designs for ₹49</button><button class="plain" id="share" type="button">Send this page to a friend</button><div class="ends"><a href="/#get">See your 2027</a><button class="link" id="shut" type="button">Close</button></div></dialog>
 <script src="wall-sky.js"></script><script src="wall-designs.js"></script><script src="wall.js"></script>
 </body></html>

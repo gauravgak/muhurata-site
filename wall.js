@@ -20,20 +20,33 @@
       date: ok ? dt : SAMPLE.date, time: $("btime").value || SAMPLE.time, city: spot ? spot.city : SAMPLE.city, lat: spot ? spot.lat : SAMPLE.lat, lon: spot ? spot.lon : SAMPLE.lon };
   }
   function born(s) { return w.mhBirth({ name: s.who, date: s.date, time: s.time, city: s.city, lat: s.lat, lon: s.lon, year: s.year }); }
-  /* Fingerprint: the payment is for this exact picture. */
-  function look(s) {
-    var t = [s.design, s.pal, s.words, s.year, s.who, s.date, s.time, s.city, s.lat, s.lon].join("|"), a = 5381, b = 52711;
+  /* Fingerprints: Rs 1 pays for one exact picture, Rs 49 for one person's birth
+     (the name can still be corrected) in every design and colour. */
+  function look(s) { return mark("w", [s.design, s.pal, s.words, s.year, s.who, s.date, s.time, s.city, s.lat, s.lon]); }
+  function person(s) { return mark("p", [s.date, s.time, s.city, s.lat, s.lon]); }
+  function mark(head, parts) {
+    var t = parts.join("|"), a = 5381, b = 52711;
     for (var i = 0; i < t.length; i++) { a = (a * 33 ^ t.charCodeAt(i)) >>> 0; b = (b * 31 ^ t.charCodeAt(i)) >>> 0; }
-    return "w" + a.toString(36) + b.toString(36) + t.length.toString(36);
+    return head + a.toString(36) + b.toString(36) + t.length.toString(36);
   }
-  function owned(s) { return (get("mh-walls") || []).filter(function (x) { return x.look === look(s); })[0]; }
+  function walls() { return get("mh-walls") || []; }
+  function pack(s) { var p = person(s); return walls().some(function (x) { return x.plan === "all" && x.look === p; }); }
+  function owned(s) { var l = look(s); return pack(s) || walls().some(function (x) { return x.look === l; }); }
+  /* The first picture on this phone is Rs 1. After that it is the pack. */
+  function buttons() {
+    var s = spec(), mine = owned(s), first = !walls().length;
+    $("buy").textContent = mine ? (pack(s) ? "Download" : "Download again") : first ? "Download this one for \u20b91" : "Get all 8 designs for \u20b949";
+    $("all").hidden = mine ? pack(s) : !first;
+    $("deal").textContent = pack(s) ? "All 8 designs and 7 colours are yours for this birth date. Pick any and tap Download."
+      : first ? "Your first wallpaper is \u20b91. The pack has all 8 designs in all 7 colours for one person." : "The pack has all 8 designs in all 7 colours for one person. Download them whenever you like.";
+  }
 
   function preview() {
     var s = spec(), p = w.mhPalettes[st.pal];
     birth = born(s);
     $("art").innerHTML = w.mhWallpaper(st.design, birth, st.pal, { words: s.words, stamp: true });
     $("clock").style.color = /^(sky|moon|phases|moonyear)$/.test(st.design) ? "#fff" : p.ink;
-    if (!busy) $("buy").textContent = owned(s) ? "Download again" : "Download for \u20b91";
+    if (!busy) buttons();
   }
   function paint() {
     preview();
@@ -87,17 +100,19 @@
     });
   }
 
-  var file = null;
+  var file = null, last = null;
   function hand(s) {
-    $("msg").textContent = "Making your picture\u2026";
+    last = s; $("msg").textContent = "Making your picture\u2026";
     return picture(s).then(function (b) {
       file = new File([b], "muhurata-" + s.design + ".png", { type: "image/png" });
       return new Promise(function (ok) { var fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.readAsDataURL(b); });
     }).then(function (url) {
       $("done").querySelector("img").src = url;
       $("how").textContent = phone ? "Tap Save picture, or press and hold it. Then set it as your lock screen." : "Save it, then send it to your phone.";
+      var all = pack(s); $("title").textContent = all ? "All 8 are yours" : "It\u2019s yours"; $("more").hidden = all;
+      if (all) $("how").textContent += " Then close this, pick another design and tap Download.";
       $("msg").textContent = ""; if (!$("done").open) $("done").showModal();
-    }).catch(function () { $("msg").textContent = "Your payment is safe, but this browser couldn\u2019t draw the picture. Open this page in Chrome or Safari on this phone and tap Download again."; });
+    }).catch(function () { $("msg").textContent = "Your payment is safe, but this browser couldn\u2019t draw the picture. Open this page in Chrome or Safari on this phone and tap Download."; });
   }
   $("keep").addEventListener("click", function () {
     track("wall_saved");
@@ -114,7 +129,7 @@
 
   /* Paying. The open order is remembered, so a page that reloads while the
      buyer is in their UPI app still hands over the picture. */
-  function lock(on) { busy = on; $("buy").disabled = on; if (!on) preview(); }
+  function lock(on) { busy = on; $("buy").disabled = $("all").disabled = on; if (!on) preview(); }
   function checkout() {
     if (w.Razorpay) return Promise.resolve();
     return new Promise(function (ok, no) {
@@ -124,7 +139,9 @@
   }
   function ask(o, receipt) { return w.mhApiFetch("/api/wallpaper/order/" + encodeURIComponent(o.order) + "/verify", { body: receipt || {} }); }
   function paid(o) {
-    var a = (get("mh-walls") || []).filter(function (x) { return x.look !== o.look; }); a.push(o); set("mh-walls", a.slice(-20)); set("mh-wall-open", null);
+    var a = walls().filter(function (x) { return x.look !== o.look; }); a.push(o);
+    while (a.length > 30) a.splice(a.findIndex(function (x) { return x.plan !== "all"; }) || 0, 1);      // packs are never pushed out by single pictures
+    set("mh-walls", a); set("mh-wall-open", null);
     lock(false); return hand(o.spec);
   }
   function confirm(o, receipt, tries) {
@@ -138,16 +155,16 @@
       else setTimeout(function () { confirm(o, null, tries + 1); }, 4000);
     });
   }
-  function pay(s) {
+  function pay(s, plan) {
     lock(true); $("msg").textContent = "Opening payment\u2026"; track("wall_click");
-    var o = { look: look(s), spec: s };
-    return w.mhApiFetch("/api/wallpaper/order", { body: { design: s.design, look: o.look, ref: w.mhRef.from() } }).then(function (r) {
+    var o = { look: plan === "all" ? person(s) : look(s), plan: plan, spec: s };
+    return w.mhApiFetch("/api/wallpaper/order", { body: { design: s.design, look: o.look, plan: plan, ref: w.mhRef.from() } }).then(function (r) {
       o.order = r.order;
       if (r.admin) return confirm(o, null, 0);
       set("mh-wall-open", o);
       return checkout().then(function () {
         var failed = "", finished = false;
-        var z = new w.Razorpay({ key: r.key, order_id: r.razorpay_order_id, amount: r.amount, currency: "INR", name: "Muhurata", description: "Phone wallpaper", theme: { color: "#f4b52e" },
+        var z = new w.Razorpay({ key: r.key, order_id: r.razorpay_order_id, amount: r.amount, currency: "INR", name: "Muhurata", description: plan === "all" ? "All 8 phone wallpapers" : "Phone wallpaper", theme: { color: "#f4b52e" },
           handler: function (x) { finished = true; $("msg").textContent = "Confirming your payment\u2026"; confirm(o, x, 0); },
           modal: { ondismiss: function () {
             if (finished) return;
@@ -159,14 +176,21 @@
       });
     }).catch(function (e) { lock(false); $("msg").textContent = e.code === "unavailable" ? "Downloads aren\u2019t open just yet. Please try again soon." : (e.message || "Something went wrong. Nothing was charged."); });
   }
-  $("buy").addEventListener("click", function () {
+  function want(plan) {
     var need = [["bdate", "your birth date"], ["btime", "your birth time"], ["w-pob", "your city of birth"]].filter(function (x) { return !$(x[0]).value.trim(); })[0];
     if (need) { $("msg").textContent = "First add " + need[1] + ", so the picture is really yours."; $(need[0]).focus(); return; }
     if ($("bdate").value < "1930" || $("bdate").value > $("bdate").max) { $("msg").textContent = "Please check the birth date."; $("bdate").focus(); return; }
     lock(true);
-    findCity().then(function () { var s = spec(); if (owned(s)) { lock(false); return hand(s); } return pay(s); })
-      .catch(function (e) { lock(false); $("msg").textContent = e.message; });
-  });
+    findCity().then(function () {
+      var s = spec();
+      if (plan === "all" ? pack(s) : owned(s)) { lock(false); return hand(s); }
+      return pay(s, plan === "all" || walls().length ? "all" : "one");
+    }).catch(function (e) { lock(false); $("msg").textContent = e.message; });
+  }
+  $("buy").addEventListener("click", function () { want("one"); });
+  $("all").addEventListener("click", function () { want("all"); });
+  /* From the "it's yours" sheet: the pack for the person that picture was made for. */
+  $("more").addEventListener("click", function () { $("done").close(); if (last) { lock(true); pay(last, "all"); } });
 
   track("wall_open"); paint();
   var open = get("mh-wall-open");
