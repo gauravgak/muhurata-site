@@ -845,3 +845,62 @@ svg text { font-family: var(--font-body) !important; }
 .mm-buy .rd-ph-err { margin: -4px 0 12px; font-size: 13.5px; color: var(--brass); }
 .mm-buy .rd-pay-note { margin: 12px 0 0; font-size: 13px; }
 html[data-mode="wizard"] .mm-buy input { background: #fbf3df !important; color: #2e1f12 !important; }
+
+/* ── Prices right after the reading, sample pages, promise ────── */
+.done .rd-actions .rd-peek-1 { margin: 0 0 14px !important; font-size: 15.5px !important; line-height: 1.5 !important; }
+.rd-peek-1 b { color: var(--brass); }
+.rd-peek-1 span { font-weight: 600; }
+.done .rd-actions .rd-plans { margin: 0 0 16px; gap: 10px; }
+.done .rd-plan { padding-top: 12px; padding-bottom: 12px; }
+.rd-sample { display: block; width: 100%; min-height: 46px; margin: 0 0 12px; border: 1px solid var(--brass); border-radius: var(--pill); background: transparent; color: var(--brass); font-size: 15px; font-weight: 700; cursor: pointer; }
+.done .rd-promise, .mm-buy .rd-promise { margin: 14px 0 0 !important; text-align: center; font-size: 14.5px !important; font-weight: 600; line-height: 1.45 !important; color: #8fd6a5 !important; }
+html[data-mode="wizard"] .rd-promise { color: #2f6b42 !important; }
+.sm-ov { position: fixed; inset: 0; z-index: 2100; display: flex; flex-direction: column; background: #0c0906; color: #f6efe1; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.sm-top { display: flex; align-items: center; justify-content: space-between; padding: 10px 10px 10px 18px; font-size: 17px; }
+.sm-top button { width: 46px; height: 46px; border: 0; background: none; color: inherit; font-size: 30px; line-height: 1; cursor: pointer; }
+.sm-row { flex: 1; min-height: 0; display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px max(18px, calc(50vw - 240px)); -webkit-overflow-scrolling: touch; }
+.sm-row figure { flex: 0 0 min(84vw, 480px); margin: 0; scroll-snap-align: center; display: flex; flex-direction: column; min-height: 0; }
+.sm-row img { width: 100%; height: auto; max-height: calc(100% - 34px); object-fit: contain; object-position: top; border-radius: 10px; background: #2a2114; }
+.sm-row figcaption { padding: 8px 0 0; text-align: center; font-size: 14px; }
+.sm-note { margin: 0; padding: 10px 20px 14px; text-align: center; font-size: 13px; line-height: 1.45; color: #cdbf9f; }
+
+/* ── The reading: story, open questions, help form ───────────── */
+.done .rd-hi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 8px; padding: 12px; }
+.done .rd-hi span { grid-row: 1; font-size: 10.5px; letter-spacing: .8px; }
+.done .rd-hi b { grid-row: 2; font-size: 15px; line-height: 1.25; }
+.rd-story { margin: 12px 0 0; padding: 14px 16px; border-left: 3px solid var(--brass); border-radius: var(--radius-md); background: color-mix(in srgb, var(--brass) 8%, transparent); }
+.done .rd-story p { margin: 0 !important; font-size: 16px !important; line-height: 1.5 !important; }
+.done .rd-story .rd-now { margin-top: 10px !important; }
+.rd-now b { color: var(--brass); }
+.rd-q[hidden] { display: none; }
+.rd-q { margin: 0 0 16px; }
+.done .rd-q-h { margin: 0 0 8px !important; font-size: 15px !important; font-weight: 700; }
+.rd-q ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.rd-q li { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; line-height: 1.35; }
+.rd-q li i { flex: none; width: 92px; height: 20px; border-radius: 6px; filter: blur(3px); background: linear-gradient(90deg, var(--brass) 0 38%, transparent 38% 44%, var(--brass) 44%); opacity: .55; }
+.done .rd-actions { margin-top: 14px !important; padding-top: 14px !important; }
+.rd-pay-note a { color: var(--brass); text-decoration: underline; }
+.hp-f { width: 100%; max-width: 460px; margin: 0 auto; padding: 4px 18px 24px; overflow-y: auto; }
+.hp-f p { margin: 0 0 14px; font-size: 15px; line-height: 1.5; }
+.hp-f label { display: block; margin: 0 0 6px; font-size: 14px; }
+.hp-f input, .hp-f textarea { width: 100%; box-sizing: border-box; margin: 0 0 14px; padding: 12px; font-size: 16px; color: #f6efe1 !important; background: #1c1813 !important; border: 1px solid #5a4a30 !important; border-radius: var(--radius-md); }
+.hp-f .hp-w { position: absolute; left: -9999px; width: 1px; }
+.hp-f .hp-e { margin: -4px 0 12px; color: #f4c35a; font-size: 14px; }
+.hp-f .hp-e:empty { display: none; }
+
+/* ── Reviews (reviews.js) ────────────────────────────────────── */
+.rv-l { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.rv-l figure { margin: 0; padding: 14px 16px; border: 1px solid var(--rule); border-radius: var(--radius-md); background: color-mix(in srgb, var(--brass) 6%, transparent); }
+.rv-l blockquote { margin: 6px 0 8px; font-size: 15px; line-height: 1.5; color: var(--ink); }
+.rv-l figcaption { font-size: 13px; color: color-mix(in srgb, var(--ink) 70%, transparent); }
+.rv-s { color: var(--brass); letter-spacing: 1px; font-size: 16px; }
+.rv-s i { font-style: normal; opacity: .28; }
+.rd-rv:not(:empty) { margin: 0 0 14px; }
+.rv-pick { display: flex; justify-content: center; gap: 4px; margin: 6px 0 16px; }
+.rv-pick button { width: 52px; height: 52px; border: 0; background: none; font-size: 36px; line-height: 1; color: #5a4a30; cursor: pointer; }
+.rv-pick button.on { color: #f4b52e; }
+.hp-f .rv-c { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; font-size: 15.5px; cursor: pointer; }
+.hp-f .rv-c input { width: 20px; height: 20px; margin: 0; padding: 0; accent-color: #f4b52e; }
+.hp-f .rv-n { margin: 6px 0 14px; font-size: 13px; color: #cdbf9f; }
+.mh-paybar .pb-rv { width: auto; height: auto; padding: 9px 16px; font-size: 14px; background: var(--brass); color: #17110a; }
+.mh-paybar .pb-again { font-size: 13px; color: inherit; }

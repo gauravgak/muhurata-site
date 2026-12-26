@@ -38,7 +38,7 @@
         setTimeout(function () { confirm(order, null, msg, onDone, tries + 1); }, 3000);
       })
       .catch(function (e) {
-        if (e.status === 400) msg.textContent = "We couldn't verify this payment. If money left your account, email hello@muhurata.com.";
+        if (e.status === 400) msg.textContent = "We couldn't verify this payment. If money left your account, tap Need help? at the bottom of the home page and tell us.";
         else setTimeout(function () { confirm(order, null, msg, onDone, tries + 1); }, 4000);
       });
   }

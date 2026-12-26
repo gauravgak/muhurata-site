@@ -44,7 +44,18 @@
       var a = document.createElement("a");
       a.className = "mh-pill"; a.textContent = "Download report";
       a.href = w.API_BASE + "/api/pay/order/" + encodeURIComponent(order) + "/report.pdf";
-      a.onclick = function () { got = true; };
+      a.onclick = function () {
+        got = true;
+        if (!w.mhReview || bar.querySelector(".pb-rv")) return;
+        setTimeout(function () {                  // once they have had it for a moment
+          if (!bar) return;
+          t.textContent = "How was your report?";
+          var r = document.createElement("button");
+          r.type = "button"; r.className = "mh-pill pb-rv"; r.textContent = "Rate it";
+          r.onclick = function () { w.mhReview(order); };
+          bar.insertBefore(r, a); a.className = "pb-again"; a.textContent = "Download again";
+        }, 5000);
+      };
       bar.appendChild(a);
     }
     var x = document.createElement("button");
@@ -121,7 +132,7 @@
                 w.mhApiFetch("/api/pay/order/" + encodeURIComponent(o.order) + "/verify", { anon: true, body: r })
                   .then(function () { follow(o, true); })
                   .catch(function (e) {
-                    if (e.status === 400) show("We couldn't verify this payment. If money left your account, email hello@muhurata.com.");
+                    if (e.status === 400) show("We couldn't verify this payment. If money left your account, tap Need help? on this page and tell us.");
                     else follow(o, true);   // a network slip: ask again rather than alarm them
                   });
               },
@@ -142,7 +153,7 @@
       })
       .catch(function (e) {
         reset();
-        show(e.code === "unavailable" ? "Payments aren't available right now. Nothing was charged. Please try again later, or email hello@muhurata.com." : e.message);
+        show(e.code === "unavailable" ? "Payments aren't available right now. Nothing was charged. Please try again later." : e.message);
       });
   }
 
