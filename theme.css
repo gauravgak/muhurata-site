@@ -922,3 +922,24 @@ html[data-mode="wizard"] .rd-promise { color: #2f6b42 !important; }
 .rd-sm-p img { width: 100%; height: auto; display: block; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
 .rd-tag { justify-self: start; margin-bottom: 3px; padding: 3px 11px; border-radius: var(--pill); background: var(--brass); color: #17110a; font-style: normal; font-weight: 700; font-size: 13px; line-height: 1.4; }
 html[data-mode="wizard"] .rd-tag { color: #fffaf0; }
+
+/* ── After paying: the report screen (pay.js) ────────────────── */
+.pr-ov { position: fixed; inset: 0; z-index: 1500; display: grid; place-items: center; padding: 16px; background: rgba(8,6,3,.82); overflow-y: auto; animation: pr-in .25s ease; }
+@keyframes pr-in { from { opacity: 0; } }
+.pr-box { position: relative; width: min(100%, 420px); padding: 34px 22px 20px; border: 1px solid var(--brass); border-radius: 26px; background: #1c1813; color: #f6efe1; text-align: center; font-size: 16px; line-height: 1.5; box-shadow: 0 24px 70px rgba(0,0,0,.6); }
+.pr-box h2 { margin: 10px 0 8px; font-size: 27px; line-height: 1.15; color: #fff8ea; }
+.pr-box p { margin: 0 0 16px; color: #e9dec6; font-size: 16px; }
+.pr-x { position: absolute; top: 6px; right: 6px; width: 46px; height: 46px; border: 0; background: none; color: #f6efe1; font-size: 26px; cursor: pointer; }
+.pr-scroll { font-size: 58px; line-height: 1.1; }
+.pr-open { display: flex; align-items: center; justify-content: center; min-height: 64px; margin: 4px 0 22px; border-radius: 99px; background: #4cc877; color: #06240f !important; font-size: 21px; font-weight: 700; text-decoration: none; animation: pr-glow 1.8s ease-in-out infinite; }
+@keyframes pr-glow { 50% { box-shadow: 0 0 0 10px rgba(76,200,119,.16); } }
+.pr-box .pr-save { margin-bottom: 8px; font-size: 15px; }
+.pr-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.pr-two a, .pr-two button, .pr-tip button, .pr-rate { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 8px; border: 1px solid #7a673f; border-radius: 99px; background: none; color: #f6efe1; font: inherit; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.pr-box .pr-tip { padding: 12px 14px; border-radius: 16px; background: #2b241a; font-size: 14.5px; }
+.pr-tip button { width: 100%; margin-top: 10px; } .pr-rate { width: 100%; margin-bottom: 14px; border-color: var(--brass); color: #f4b52e; }
+.pr-box .pr-help { margin: 0; font-size: 14px; color: #cdbf9f; } .pr-help a { color: #f4b52e; }
+.pr-spin { width: 54px; height: 54px; margin: 4px auto 6px; border: 5px solid #453a25; border-top-color: #f4b52e; border-radius: 50%; animation: pr-turn 1s linear infinite; }
+@keyframes pr-turn { to { transform: rotate(1turn); } }
+.pr-box :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .pr-ov, .pr-open { animation: none; } .pr-spin { animation-duration: 4s; } }

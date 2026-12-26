@@ -12,7 +12,7 @@
 
   function covered() {                                    // a sheet, chat, report bar or payment window is open
     for (var e = d.elementFromPoint(w.innerWidth / 2, w.innerHeight * .6); e && e !== d.body; e = e.parentElement) if (getComputedStyle(e).position === "fixed") return true;
-    return !!d.querySelector(".wp-overlay.is-open, .mh-paybar") || d.documentElement.style.overflow === "hidden" || d.body.style.overflow === "hidden";
+    return !!d.querySelector(".wp-overlay.is-open, .mh-paybar, .pr-ov") || d.documentElement.style.overflow === "hidden" || d.body.style.overflow === "hidden";
   }
   function typing() { return d.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(d.activeElement.tagName); }
   var t = setInterval(function () {

@@ -42,10 +42,10 @@
     var t = document.createElement("span"); t.textContent = text; bar.appendChild(t);
     if (order) {
       var a = document.createElement("a");
-      a.className = "mh-pill"; a.textContent = "Download report";
-      a.href = w.API_BASE + "/api/pay/order/" + encodeURIComponent(order) + "/report.pdf";
+      a.className = "mh-pill"; a.textContent = "Open report"; a.target = "_blank"; a.rel = "noopener";
+      a.href = pdf(order, "?view=read");
       a.onclick = function () {
-        got = true;
+        got = true; last(order);
         if (!w.mhReview || bar.querySelector(".pb-rv")) return;
         setTimeout(function () {                  // once they have had it for a moment
           if (!bar) return;
@@ -53,7 +53,7 @@
           var r = document.createElement("button");
           r.type = "button"; r.className = "mh-pill pb-rv"; r.textContent = "Rate it";
           r.onclick = function () { w.mhReview(order); };
-          bar.insertBefore(r, a); a.className = "pb-again"; a.textContent = "Download again";
+          bar.insertBefore(r, a); a.className = "pb-again"; a.textContent = "Open again";
         }, 5000);
       };
       bar.appendChild(a);
@@ -64,13 +64,73 @@
     bar.appendChild(x);
   }
 
+  /* The big screen after paying. A thin bar was too easy to miss.
+     stage: "confirm", "write" or "ready". Closing it leaves the bar. */
+  var sheet = null, tucked = false, opened = false;
+  var inApp = /Instagram|FBAN|FBAV|FB_IAB|Line\/|Snapchat/i.test(navigator.userAgent);
+  function pdf(order, how) { return w.API_BASE + "/api/pay/order/" + encodeURIComponent(order) + "/report.pdf" + (how || ""); }
+  function home(order) { return w.location.origin + "/?report=" + encodeURIComponent(order); }
+  function away() { if (sheet) { sheet.remove(); sheet = null; document.removeEventListener("keydown", esc); } }
+  function esc(e) { if (e.key === "Escape") tuck(); }
+  function tuck() {
+    var was = sheet && sheet.getAttribute("data-stage"), o = saved(); away(); tucked = true;
+    if (was === "ready" && o) { if (opened) { last(o.order); keep(null); } else show("Your report is ready.", o.order, true); }
+    else if (was) show("Writing your report. It will open here when it\u2019s ready.", null, true);
+  }
+  function last(order) { try { localStorage.setItem("mh-report-last", order); } catch (e) {} mine(); }
+  /* "My report" in the footer, so it can always be found again on this phone */
+  function mine() {
+    var a = document.querySelector("[data-my-report]"), t = null;
+    try { t = localStorage.getItem("mh-report-last"); } catch (e) {}
+    if (a && t) { a.href = pdf(t, "?view=read"); a.hidden = false; }
+  }
+  function stage(name, order) {
+    if (tucked && name !== "ready") { if (!bar) show("Writing your report. It will open here when it\u2019s ready.", null, true); return; }
+    if (sheet && sheet.getAttribute("data-stage") === name) return;
+    if (bar) { bar.remove(); bar = null; }
+    var fresh = !sheet;
+    if (fresh) { sheet = document.createElement("div"); sheet.className = "pr-ov"; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-modal", "true"); sheet.setAttribute("aria-label", "Your report"); document.body.appendChild(sheet); document.addEventListener("keydown", esc); }
+    sheet.setAttribute("data-stage", name);
+    var ready = name === "ready", link = home(order);
+    sheet.innerHTML = '<div class="pr-box"><button type="button" class="pr-x" aria-label="Close">\u00d7</button>'
+      + (ready ? '<div class="pr-scroll" aria-hidden="true">\ud83d\udcdc</div><h2>Your report is ready</h2><p>Tap the button to read it.</p>'
+          + '<a class="pr-open" target="_blank" rel="noopener" href="' + pdf(order, "?view=read") + '">Open my report</a>'
+        : '<div class="pr-spin" aria-hidden="true"></div><h2>' + (name === "write" ? "Payment received \u2714" : "Confirming your payment") + "</h2><p>"
+          + (name === "write" ? "We are writing your report now. It takes a few minutes. <b>Stay on this page</b> and it will open here." : "This takes a few seconds. Please don\u2019t close this page.") + "</p>")
+      + (name === "confirm" ? "" : '<p class="pr-save">' + (ready ? "Keep it safe:" : "Have to go? Save your link first:") + '</p><div class="pr-two">'
+          + '<a target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent("My Muhurata report: " + link) + '">WhatsApp it to me</a>'
+          + (ready ? '<a href="' + pdf(order) + '">Download PDF</a>' : '<button type="button" data-copy>Copy link</button>') + "</div>"
+          + (ready && inApp ? '<p class="pr-tip">Doesn\u2019t open? You are inside another app. Tap <b>Copy link</b> and open it in Chrome or Safari. <button type="button" data-copy>Copy link</button></p>' : ""))
+      + '<p class="pr-help">Any problem? <a href="/?help=1">Tell us</a> and we will fix it or give your money back.</p></div>';
+    sheet.querySelector(".pr-x").onclick = tuck;
+    [].forEach.call(sheet.querySelectorAll("[data-copy]"), function (b) {
+      b.onclick = function () {
+        function by() { var t = document.createElement("textarea"); t.value = link; t.style.cssText = "position:fixed;opacity:0"; sheet.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (e) {} t.remove(); }
+        (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(link).catch(by) : Promise.resolve(by())).then(function () { b.textContent = "Copied \u2714"; });
+      };
+    });
+    if (ready) [].forEach.call(sheet.querySelectorAll('a[href*="report.pdf"]'), function (a) {
+      a.addEventListener("click", function () {
+        opened = true; last(order);
+        setTimeout(function () {                    // once they have had it for a moment
+          var box = sheet && sheet.querySelector(".pr-help");
+          if (!box || !w.mhReview || sheet.querySelector(".pr-rate")) return;
+          var q = document.createElement("button"); q.type = "button"; q.className = "pr-rate"; q.textContent = "How was it? Rate your report";
+          q.onclick = function () { away(); keep(null); w.mhReview(order); };
+          box.parentNode.insertBefore(q, box); sheet.querySelector(".pr-open").textContent = "Open it again";
+        }, 5000);
+      });
+    });
+    if (fresh || ready) sheet.querySelector(ready ? ".pr-open" : ".pr-x").focus({ preventScroll: true });
+  }
+
   /* A little sparkle burst when the report lands — the scroll "opening".
      Once per page, never on reduced-motion. */
   var sparkled = false;
   function sparkle() {
     if (sparkled || (w.matchMedia && w.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
     sparkled = true;
-    var cx = w.innerWidth / 2, cy = bar ? bar.getBoundingClientRect().top : w.innerHeight - 70;
+    var cx = w.innerWidth / 2, cy = w.innerHeight * .4;
     for (var i = 0; i < 28; i++) {
       var s = document.createElement("div");
       s.className = "rd-spark";
@@ -91,11 +151,11 @@
     clearTimeout(timer);
     tries = tries || 0;
     w.mhApiFetch("/api/pay/order/" + encodeURIComponent(o.order), { anon: true }).then(function (s) {
-      if (s.ready) { hideBuyUI(); show("Your full report is ready.", o.order, true); sparkle(); return; }
-      if (s.paid) { hideBuyUI(); show("Payment received. Writing your report, this can take a few minutes\u2026", null, true); }
+      if (s.ready) { hideBuyUI(); stage("ready", o.order); sparkle(); return; }
+      if (s.paid) { hideBuyUI(); stage("write", o.order); }
       else if (!justPaid) return;
-      else if (tries > 20) { show("Your bank is still confirming the payment. Come back to this page later and your report will be here."); return; }
-      else show("Confirming your payment\u2026");
+      else if (tries > 20) { away(); show("Your bank is still confirming the payment. Come back to this page later and your report will be here."); return; }
+      else stage("confirm", o.order);
       timer = setTimeout(function () { follow(o, justPaid, tries + 1); }, 5000);
     }).catch(function (e) {
       if (e.status === 404) { keep(null); return; }
@@ -109,13 +169,13 @@
     function reset() { btn.disabled = false; label.textContent = was; }
     /* sends the sign-in, so the owner can try test keys on the live site */
     return w.mhApiFetch("/api/pay/order", { body: {
-      name: d.name, dob: d.dob, tob: d.tob, place: d.place, phone: d.phone, plan: plan, partner: d.partner,
+      name: d.name, dob: d.dob, tob: d.tob, place: d.place, phone: d.phone || "", plan: plan, partner: d.partner,
       ref: (w.mhRef && w.mhRef.from()) || "" } })
       .then(function (o) {
         // Admin (family) accounts get the report free — no checkout window.
         if (o.admin) {
           keep(o); reset(); hideBuyUI();
-          show("Generating your report\u2026 this can take a few minutes.", null, true);
+          tucked = opened = false; stage("write", o.order);
           follow(o, true);
           return true;
         }
@@ -125,14 +185,14 @@
             var rzp = new w.Razorpay({
               key: o.key, order_id: o.razorpay_order_id, amount: o.amount, currency: "INR",
               name: "Muhurata", description: ({ year: "Full year", love: "Love", marriage: "Marriage", career: "Career", money: "Money", match: "Matching" }[plan] || "3 month") + " report for " + d.name + (d.partner ? " and " + d.partner.name : ""),
-              prefill: { name: d.name, contact: d.phone },
+              prefill: { name: d.name, contact: d.phone || "" },
               theme: { color: "#f4b52e" },
               handler: function (r) {
-                keep(o); reset(); hideBuyUI(); show("Confirming your payment\u2026"); done(true);
+                keep(o); reset(); hideBuyUI(); tucked = opened = false; stage("confirm", o.order); done(true);
                 w.mhApiFetch("/api/pay/order/" + encodeURIComponent(o.order) + "/verify", { anon: true, body: r })
                   .then(function () { follow(o, true); })
                   .catch(function (e) {
-                    if (e.status === 400) show("We couldn't verify this payment. If money left your account, tap Need help? on this page and tell us.");
+                    if (e.status === 400) { away(); show("We couldn't verify this payment. If money left your account, tap Need help? on this page and tell us."); }
                     else follow(o, true);   // a network slip: ask again rather than alarm them
                   });
               },
@@ -158,5 +218,10 @@
   }
 
   w.mhPay = { buy: buy };
-  document.addEventListener("DOMContentLoaded", function () { var o = saved(); if (o && o.order) follow(o, false); });
+  document.addEventListener("DOMContentLoaded", function () {
+    var t = new URLSearchParams(w.location.search).get("report");        // the link they saved
+    if (t && /^[\w-]{20,64}$/.test(t)) { keep({ order: t }); w.history.replaceState(null, "", w.location.pathname); }
+    mine();
+    var o = saved(); if (o && o.order) follow(o, false);
+  });
 })(window);
