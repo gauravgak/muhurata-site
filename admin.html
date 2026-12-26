@@ -262,7 +262,7 @@ summary{cursor:pointer;color:var(--ink2);font-size:13px}
       +[7,30,90].map(function(d){return '<button type="button" data-d="'+d+'" class="'+(d===DAYS?'on':'')+'">'+d+' days</button>';}).join('')
       +'</div><a href="index.html">\u2190 Site</a></div>'
       +'<div class="tiles">'
-      +'<div class="tile"><div class="k">Revenue</div><div class="v">'+inr(t.all_revenue!=null?t.all_revenue:t.revenue)+'</div><div class="s">Reports '+inr(t.revenue)+' \u00b7 Naksha '+inr(t.recharge_revenue||0)+'</div></div>'
+      +'<div class="tile"><div class="k">Revenue</div><div class="v">'+inr(t.all_revenue!=null?t.all_revenue:t.revenue)+'</div><div class="s">Reports '+inr(t.revenue)+' \u00b7 Naksha '+inr(t.recharge_revenue||0)++(t.wallpapers?' \u00b7 Wallpapers '+inr(t.wallpaper_revenue):'')+'</div></div>'
       +'<div class="tile"><div class="k">Paid reports</div><div class="v">'+num(t.paid)+'</div><div class="s">Avg '+inr(t.avg_order)+' each</div></div>'
       +'<div class="tile"><div class="k">Free readings</div><div class="v">'+num(t.readings)+'</div><div class="s">Today '+num(today.readings)+'</div></div>'
       +'<div class="tile"><div class="k">Reading \u2192 paid</div><div class="v">'+(t.readings?t.reading_to_paid+'%':'\u2013')+'</div><div class="s">of free readings buy</div></div>'
