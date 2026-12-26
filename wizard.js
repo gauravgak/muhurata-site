@@ -5,19 +5,12 @@
 (function (w, d) {
   var KEY = "mh-mode", root = d.documentElement;
   function saved() { try { return localStorage.getItem(KEY) === "wizard"; } catch (e) { return false; } }
-  function fonts() {
-    if (d.getElementById("wz-fonts")) return;
-    var l = d.createElement("link");
-    l.id = "wz-fonts"; l.rel = "stylesheet";
-    l.href = "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap";
-    (d.head || root).appendChild(l);
-  }
   function meta(on) {
     var m = d.querySelector('meta[name="theme-color"]');
     if (m) m.setAttribute("content", on ? "#e9d6ad" : "#0e0b08");
   }
   function apply(on) {
-    if (on) { root.setAttribute("data-mode", "wizard"); fonts(); }
+    if (on) root.setAttribute("data-mode", "wizard");
     else root.removeAttribute("data-mode");
     root.setAttribute("data-theme", on ? "light" : "dark");   // text colours follow the look on screen
     meta(on);

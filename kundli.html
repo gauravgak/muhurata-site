@@ -31,7 +31,7 @@
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--wall);color:var(--ink);
-  font-family:"Karla",system-ui,sans-serif;font-size:16px;line-height:1.6}
+  font-family:var(--font-body,system-ui,sans-serif);font-size:16px;line-height:1.6}
 h1,h2,h3,.serif{font-family:var(--font-heading,Georgia,serif);font-weight:400}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 .glyph{width:1em;height:1em;vertical-align:-0.12em;fill:none;stroke:currentColor;
@@ -232,7 +232,7 @@ header *{position:relative;z-index:1}
   background:#17110a;color:var(--brass,#f4b52e);padding:11px 18px;border-radius:999px;white-space:nowrap}
 </style>
 <script src="wizard.js"></script>
-<link rel="stylesheet" href="theme.css?v=20261229">
+<link rel="stylesheet" href="theme.css?v=20261230">
 </head>
 <body>
 <div id="glow-trail"></div>
@@ -755,7 +755,7 @@ header *{position:relative;z-index:1}
     if(window.mhTrack) mhTrack('naksha_ask');
     if(!(window.mhAuth && window.mhAuth.user())){
       addUserMsg(text);
-      addBotMsg("Sign in with Google to chat with me — 3 free questions a day, tied to your account.");
+      addBotMsg("Sign in with Google to chat with me — 2 free questions a day, tied to your account.");
       var sb=document.createElement('button');sb.className='nk-chip';sb.textContent='Sign in with Google';
       sb.addEventListener('click',function(){window.mhAuth.signInGoogle();});
       body.appendChild(sb);scrollBottom();
