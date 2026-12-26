@@ -79,6 +79,7 @@ summary{cursor:pointer;color:var(--ink2);font-size:13px}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function inr(n){return '\u20b9'+Number(n||0).toLocaleString('en-IN');}
   function num(n){return Number(n||0).toLocaleString('en-IN');}
+  function planName(k){ return {year:'Full year',love:'Love',career:'Career',money:'Money',match:'Matching'}[k]||'3 months'; }
   function pct(a,b){return b?Math.round(100*a/b)+'%':'\u2013';}
 
   function gate(html){ app.innerHTML='<div class="gate">'+html+'</div>'; }
@@ -190,7 +191,7 @@ summary{cursor:pointer;color:var(--ink2);font-size:13px}
           +'<td>'+(ph?'<a href="https://wa.me/'+ph+'" target="_blank" rel="noopener">'+esc(p.phone)+'</a>':'')+'</td>'
           +'<td>'+esc((p.dob||'')+' '+(p.tob||''))+'</td><td>'+esc(p.place||'')+'</td><td>'+esc(sunSign(p.dob))+'</td>'
           +'<td>'+(p.ref?'<code>'+esc(p.ref)+'</code>':'')+'</td>'
-          +'<td>'+(STATUS[p.status]||'')+(p.status!=='reading'&&p.plan?' <small>'+(p.plan==='year'?'\u20b9101':'\u20b951')+'</small>':'')+'</td></tr>';
+          +'<td>'+(STATUS[p.status]||'')+(p.status!=='reading'&&p.plan?' <small>'+planName(p.plan)+'</small>':'')+'</td></tr>';
       }).join('')+'</tbody></table></div>';
   }
   function downloadCsv(){
@@ -215,9 +216,9 @@ summary{cursor:pointer;color:var(--ink2);font-size:13px}
     var t=s.totals, daily=s.daily, today=daily[daily.length-1]||{};
     var fun=funnelHtml(s.funnel), lk=s.leaks||{};
     var nfun=s.naksha_funnel?funnelHtml(s.naksha_funnel):'';
-    var plans=['quarter','year'].map(function(k){
+    var plans=['quarter','year','love','career','money','match'].map(function(k){
       var p=(s.plans||{})[k]||{orders:0,revenue:0};
-      return '<div class="tile"><div class="k">'+(k==='year'?'Full year \u00b7 \u20b9101':'3 months \u00b7 \u20b951')+'</div><div class="v">'+num(p.orders)+'</div><div class="s">'+inr(p.revenue)+' revenue</div></div>';
+      return '<div class="tile"><div class="k">'+planName(k)+'</div><div class="v">'+num(p.orders)+'</div><div class="s">'+inr(p.revenue)+' revenue</div></div>';
     }).join('');
     var cities=s.cities.length?'<table><thead><tr><th>City</th><th class="n">Readings</th></tr></thead><tbody>'
       +s.cities.map(function(c){return '<tr><td>'+esc(c.city)+'</td><td class="n">'+num(c.readings)+'</td></tr>';}).join('')+'</tbody></table>':'<p class="empty">No readings in this period yet.</p>';
@@ -228,7 +229,7 @@ summary{cursor:pointer;color:var(--ink2);font-size:13px}
       +orders.map(function(o){
         var d=new Date(o.paid_at*1000), free=String(o.rzp_order_id||'').indexOf('admin_')===0;
         return '<tr><td>'+esc(d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}))+'</td>'
-          +'<td>'+esc(o.name)+'</td><td>'+(o.plan==='year'?'Full year':'3 months')+(free?' <span class="tag">free</span>':'')+'</td>'
+          +'<td>'+esc(o.name)+'</td><td>'+planName(o.plan)+(free?' <span class="tag">free</span>':'')+'</td>'
           +'<td>'+(o.ready?'<span class="tag ok">delivered</span>':'<span class="tag">writing</span>')+'</td></tr>';
       }).join('')+'</tbody></table>':'<p class="empty">No paid reports yet.</p>';
 

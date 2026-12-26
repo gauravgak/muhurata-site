@@ -39,7 +39,7 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{margin:0;color:var(--ink);background:var(--wall);overflow-x:hidden;
-  font-family:"Karla",system-ui,sans-serif;font-size:17px;line-height:1.62}
+  font-family:var(--font-body,system-ui,sans-serif);font-size:17px;line-height:1.62}
 h1,h2,h3,.brand,.pull{font-family:var(--font-heading,Georgia,serif);font-weight:400}
 
 /* ---------- toran ---------- */
@@ -71,7 +71,7 @@ header{padding:20px 0 0}
 .logo .fl{fill:var(--marigold)}
 .logo .fl-core{fill:#FFF1CD}
 .brand{font-size:25px;color:var(--teak-dk);letter-spacing:.4px;line-height:1}
-.brand small{display:block;font-family:"Karla";font-size:10.5px;letter-spacing:2.4px;color:var(--brass);margin-top:3px}
+.brand small{display:block;font-family:var(--font-body,system-ui,sans-serif);font-size:10.5px;letter-spacing:2.4px;color:var(--brass);margin-top:3px}
 .sound{margin-left:auto;display:inline-flex;align-items:center;gap:9px;cursor:pointer;
   background:rgba(255,252,242,.7);border:1px solid var(--rule);border-radius:999px;
   padding:7px 15px 7px 11px;font:inherit;font-size:13.5px;color:var(--teak)}
@@ -299,7 +299,7 @@ button.go:disabled{opacity:.65;cursor:default}
 .svc-card h3{font-size:23px;margin:0 0 4px;color:var(--teak-dk);
   font-family:var(--font-heading,Georgia,serif);font-weight:400}
 .svc-card h4{font-size:15px;margin:0 0 12px;color:var(--kumkum);letter-spacing:1.4px;
-  text-transform:uppercase;font-family:"Karla",sans-serif;font-weight:700}
+  text-transform:uppercase;font-family:var(--font-body,system-ui,sans-serif);font-weight:700}
 .svc-sub{font-size:14.5px;color:#6B5340;margin:0 0 20px}
 [data-theme="dark"] .svc-sub{color:#A99570}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-bottom:6px}
@@ -642,7 +642,7 @@ button.go:disabled{opacity:.65;cursor:default}
      brown text on a black page. -->
 <script>document.documentElement.setAttribute('data-theme','dark');</script>
 <script src="wizard.js"></script>
-<link rel="stylesheet" href="theme.css?v=20261229">
+<link rel="stylesheet" href="theme.css?v=20261231">
 </head>
 <body>
 <div id="glow-trail"></div>
@@ -655,8 +655,6 @@ button.go:disabled{opacity:.65;cursor:default}
   <div class="mh-nav-links">
     <a href="#get">Free Kundli</a>
     <a href="#services">Matching</a>
-    <a href="#swayamvar">Swayamvar</a>
-    <a href="#services">Tarot</a>
     <a href="kundli.html">Full Chart</a>
     <a href="#" id="nav-naksha">Naksha</a>
     <a href="#" id="nav-music" role="button">Play music</a>
@@ -867,7 +865,6 @@ button.go:disabled{opacity:.65;cursor:default}
     <button class="svc-tab is-on" data-svc="kundali" role="tab">Kundali</button>
     <button class="svc-tab" data-svc="milan" role="tab">Matching</button>
     <button class="svc-tab" data-svc="horo" role="tab">Horoscope</button>
-    <button class="svc-tab" data-svc="tarot" role="tab">Tarot</button>
   </div>
 
   <!-- KUNDALI -->
@@ -931,55 +928,6 @@ button.go:disabled{opacity:.65;cursor:default}
     </div>
   </div>
 
-  <!-- TAROT -->
-  <div class="svc-pane" data-svcp="tarot">
-    <div class="svc-card">
-      <h3>Tarot</h3>
-      <p class="svc-sub">A drawn spread, read the classical way — an ending means a clearing, not harm. Ask a question or leave it open.</p>
-      <div class="field">
-        <input id="tr-q" type="text" maxlength="200" placeholder="What should I know about…?" autocomplete="off">
-      </div>
-      <div class="per-tabs" id="tr-spread" role="tablist">
-        <button class="per is-on" data-sp="three" type="button">Three cards</button>
-        <button class="per" data-sp="one" type="button">One card</button>
-        <button class="per" data-sp="cross" type="button">Six-card cross</button>
-      </div>
-      <button class="go" id="tr-go" type="button" style="margin-top:14px">Shuffle and lay the cards</button>
-      <div id="tr-out" class="svc-out"></div>
-    </div>
-  </div>
-
-</section>
-
-<section class="sec" id="swayamvar">
-  <div class="rise">
-    <h2>Swayamvar</h2>
-    <p class="say">Weighing more than one match? Run full guna milan against every candidate at once — ranked, out of 36, with the strongest pick called out.</p>
-  </div>
-  <div class="svc-card sw-card">
-    <div class="sw-grid">
-      <div class="sw-you">
-        <h3>You</h3>
-        <div class="field"><label for="sw-name">Full name</label><input id="sw-name" type="text" placeholder="Your name" autocomplete="name"></div>
-        <div class="two">
-          <div class="field"><label>Date of birth</label><button type="button" class="wp-trigger" data-target="sw-dob" data-kind="date">Select date</button><input type="hidden" id="sw-dob"></div>
-          <div class="field"><label>Time of birth</label><button type="button" class="wp-trigger" data-target="sw-tob" data-kind="time">Select time</button><input type="hidden" id="sw-tob"></div>
-        </div>
-        <div class="field"><label for="sw-pob">Place of birth</label><input id="sw-pob" type="text" placeholder="City, state"></div>
-        <div class="sw-role">
-          <label class="sw-radio"><input type="radio" name="sw-role" value="boy" checked> I'm the groom</label>
-          <label class="sw-radio"><input type="radio" name="sw-role" value="girl"> I'm the bride</label>
-        </div>
-      </div>
-      <div class="sw-partners">
-        <h3>Partners <span class="sw-count" id="sw-count"></span></h3>
-        <div id="sw-list"></div>
-        <button class="sw-add" id="sw-add" type="button">+ Add another</button>
-      </div>
-    </div>
-    <button class="go" id="sw-go" type="button">Find my best match</button>
-    <div id="sw-out" class="svc-out"></div>
-  </div>
 </section>
 
 <section class="sec">
@@ -1412,6 +1360,12 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       +       '<span><b data-t="year">Your full year</b><small data-d="year">12 months</small>'
       +       '<small>The detailed one, about twice as long</small></span><strong data-p="year">₹101</strong></label>'
       +   '</div>'
+      +   '<div class="rd-topics" hidden><p>Worried about one thing? Get dates for it. <b data-p="topic">₹121</b></p>'
+      +     '<div class="rd-chips">'
+      +       '<label><input type="radio" name="rd-plan" value="love"><span>\u2764\ufe0f Love</span></label>'
+      +       '<label><input type="radio" name="rd-plan" value="career"><span>\ud83d\udcbc Career</span></label>'
+      +       '<label><input type="radio" name="rd-plan" value="money"><span>\ud83d\udcb0 Money</span></label>'
+      +     '</div><p class="rd-topic-t" aria-live="polite"></p></div>'
       +   '<div class="rd-phone" hidden><label for="rd-ph">Your phone number</label>'
       +     '<input id="rd-ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91">'
       +     '<p class="rd-ph-err" role="alert"></p></div>'
@@ -1486,7 +1440,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           setTimeout(function(){
             var tip = document.getElementById('nk-tip');
             if(!tip) return;
-            tip.querySelector('span').textContent = 'Want me to read this chart for you?';
+            tip.querySelector('span').textContent = 'Ask me 1 question about your chart, free';
             tip.classList.add('is-shown');
             tip.addEventListener('click', function(e){
               if(e.target.id === 'nk-tip-x') return;
@@ -1520,9 +1474,16 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var pdfBtn = box.querySelector('#rd-pdf-btn');
     if(pdfBtn && formData){
       var picked = function(n){ return box.querySelector('input[name="'+n+'"]:checked').value; };
+      var TOPIC = {
+        love: ['love', 'When a new person or marriage talks are likely in the next 12 months, who suits you, the hard times, and the remedies you need, if any.'],
+        career: ['career', 'When a new job, change or raise is likely in the next 12 months, the work that suits you, the hard times, and the remedies you need, if any.'],
+        money: ['money', 'When money or a new deal is likely in the next 12 months, job or business, the hard times, and the remedies you need, if any.']
+      };
+      var priceOf = function(){ var k = picked('rd-plan'); return box.querySelector('[data-p="'+(TOPIC[k] ? 'topic' : k)+'"]').textContent; };
       var label = function(){
-        box.querySelector('#rd-pdf-label').textContent =
-          'Get my report \u2014 ' + box.querySelector('[data-p="'+picked('rd-plan')+'"]').textContent;
+        var t = TOPIC[picked('rd-plan')];
+        box.querySelector('#rd-pdf-label').textContent = (t ? 'My ' + t[0] : 'Get my') + ' report \u2014 ' + priceOf();
+        box.querySelector('.rd-topic-t').textContent = t ? t[1] : '';
       };
       var radios = box.querySelectorAll('input[name="rd-plan"]');
       for(var q=0;q<radios.length;q++) radios[q].addEventListener('change', label);
@@ -1533,7 +1494,11 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           box.querySelector('[data-d="'+p.id+'"]').textContent = p.dates;
           box.querySelector('[data-p="'+p.id+'"]').textContent = '\u20b9' + p.rupees;
         });
-        label();
+        if(r.topics && r.topics.length){      /* only once the server sells them */
+          box.querySelector('[data-p="topic"]').textContent = '\u20b9' + r.topics[0].rupees;
+          box.querySelector('.rd-topics').hidden = false;
+        }
+        label(); if(syncPrice) syncPrice();
       }).catch(function(){});
       /* no phone on the form? ask here, where there's a reason to give it */
       var phBox = box.querySelector('.rd-phone'), ph = box.querySelector('#rd-ph'), phErr = box.querySelector('.rd-ph-err');
@@ -1573,8 +1538,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       document.body.appendChild(sticky);
       sticky.addEventListener('click', goPanel);
       var syncPrice = function(){
-        var p = box.querySelector('[data-p="'+picked('rd-plan')+'"]');
-        var sp = document.getElementById('rd-sticky-price'); if(p && sp) sp.textContent = p.textContent;
+        var sp = document.getElementById('rd-sticky-price'); if(sp) sp.textContent = priceOf();
       };
       for(var s=0;s<radios.length;s++) radios[s].addEventListener('change', syncPrice);
       /* hide the sticky bar once the real panel (or the pay status bar) is on
@@ -1790,6 +1754,32 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
 
   /* ---- matching ---- */
+  /* the paid report, right under the score. Shown only once the server sells it. */
+  function offerMatch(boy, girl){
+    window.mhApiFetch('/api/pay/plans', {anon:true}).then(function(r){
+      if(!r.match || !window.mhPay) return;
+      var el=document.createElement('div'); el.className='mm-buy';
+      el.innerHTML='<b>What does this mean for your marriage?</b>'
+        + '<p>Get the full matching report for '+esc(boy.name)+' and '+esc(girl.name)+': what is strong between you, what to work on, '
+        + 'the good and hard times in the next two years, doshas in simple words, and remedies only if you need them.</p>'
+        + '<label for="mm-ph">Your phone number</label><input id="mm-ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91">'
+        + '<p class="rd-ph-err" role="alert"></p>'
+        + '<button class="rd-pdf-btn" type="button"><span>Get our report \u2014 \u20b9'+r.match+'</span></button>'
+        + '<p class="rd-pay-note">Pay by UPI, card or netbanking through Razorpay. Your PDF appears here a few minutes after payment. Both people must be 18 or over.</p>';
+      var old=mout.querySelector('.mm-buy'); if(old) old.remove();
+      mout.insertBefore(el, mout.querySelector('.koot'));
+      var ph=el.querySelector('input'), err=el.querySelector('.rd-ph-err'), b=el.querySelector('button');
+      ph.value=(window.mhProfile && window.mhProfile.phone) || '';
+      ph.addEventListener('input', function(){ err.textContent=''; });
+      b.addEventListener('click', function(){
+        if(window.mhTrack) window.mhTrack('buy_click', {plan:'match'});
+        var v=ph.value.trim();
+        if(v.replace(/\D/g,'').length<8 || v.length>20){
+          err.textContent='Please add your phone number, so we can find your report if anything goes wrong.'; ph.focus(); return; }
+        window.mhPay.buy({name:boy.name,dob:boy.dob,tob:boy.tob,place:boy.place,phone:v,partner:girl}, b, 'match');
+      });
+    }).catch(function(){});
+  }
   var mgo=document.getElementById('m-go'), mout=document.getElementById('m-out');
   if(mgo) mgo.addEventListener('click', function(){
     var boy={name:val('b-nm')||'Groom',dob:val('b-dob'),tob:val('b-tob'),place:val('b-pob')};
@@ -1822,6 +1812,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         + '<figure>'+d.charts.boy+'<figcaption>'+esc(d.names.boy)+'</figcaption></figure>'
         + '<figure>'+d.charts.girl+'<figcaption>'+esc(d.names.girl)+'</figcaption></figure></div>'
         + '<p class="caveat">'+esc(d.caveat)+'</p>';
+      offerMatch(boy, girl);
     }, function(msg){ mout.innerHTML='<p class="err">'+esc(msg)+'</p>'; },
        function(){ mgo.disabled=false; mgo.textContent='Match the kundalis'; });
   });
@@ -1986,7 +1977,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   </div>
   <div class="nk-body" id="nk-body">
     <div class="nk-msg nk-bot">
-      <p>Namaste. I'm Naksha — ask me about your chart, today's horoscope, or how any of this works. Three questions a day free, then ₹10 a question.</p>
+      <p>Namaste. I'm Naksha — ask me 1 question free today: love, work, money, anything on your mind. Giving me your birth details doesn't count. After that it's ₹10 a question.</p>
     </div>
     <div class="nk-chips" id="nk-chips">
       <button class="nk-chip" data-q="What is my Ishta Devata?">What is an Ishta Devata?</button>
@@ -2221,10 +2212,10 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(window.mhTrack) mhTrack('naksha_ask');
 
     /* Naksha now needs a signed-in account — that's what makes the
-       "5 free questions a day" limit real (a refresh can't reset it). */
+       daily free limit real (a refresh can't reset it). */
     if(!(window.mhAuth && window.mhAuth.user())){
       addUserMsg(text);
-      addBotMsg("Sign in with Google to chat with me — you get 3 free questions a day, and your chart stays with your account.");
+      addBotMsg("Sign in with Google to chat with me — your first question today is free, and your chart stays with your account.");
       var b=document.createElement('button');
       b.className='nk-notify'; b.textContent='Sign in with Google';
       b.addEventListener('click', function(){ window.mhAuth.signInGoogle(); });
@@ -2387,217 +2378,6 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 })();
 </script>
 <script>
-/* ---------- Tarot: lay the deck, pick your own cards, watch them flip ---------- */
-(function(){
-  var q=document.getElementById('tr-q'), go=document.getElementById('tr-go'),
-      out=document.getElementById('tr-out'), sp=document.getElementById('tr-spread');
-  if(!go) return;
-  var SPREAD_N={one:1,three:3,cross:6}, spread='three', FAN=14;
-  var picks=[], laid=false, busy=false;
-  var CARDS=(window.MH_CONFIG&&window.MH_CONFIG.CARDS_BASE)||'cards/';
-  function esc(s){ return String(s==null?'':s).replace(/[&<>]/g,function(m){
-    return {'&':'&amp;','<':'&lt;','>':'&gt;'}[m]; }); }
-  function need(){ return SPREAD_N[spread]||3; }
-  function slug(n){ return String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
-  var GLYPH='<svg class="tr-gl" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">'
-    +'<circle cx="24" cy="24" r="8.5"/>'
-    +'<path d="M24 4v6M24 38v6M4 24h6M38 24h6M9.8 9.8l4.3 4.3M33.9 33.9l4.3 4.3M38.2 9.8l-4.3 4.3M14.1 33.9l-4.3 4.3"/>'
-    +'<path d="M24 19c2.6 1.8 2.6 8.2 0 10-2.6-1.8-2.6-8.2 0-10z" fill="currentColor" stroke="none"/></svg>';
-  function fcHTML(i){
-    return '<button class="tr-fc" type="button" data-i="'+i+'" aria-label="card '+(i+1)+'">'
-      + '<span class="tr-fc-inner">'
-      + '<span class="tr-fc-face tr-fc-back">'+GLYPH+'</span>'
-      + '<span class="tr-fc-face tr-fc-front"></span></span></button>';
-  }
-
-  sp.addEventListener('click', function(e){
-    var b=e.target.closest('.per'); if(!b || busy) return;
-    sp.querySelectorAll('.per').forEach(function(x){ x.classList.remove('is-on'); });
-    b.classList.add('is-on'); spread=b.getAttribute('data-sp');
-    if(laid) lay();
-  });
-
-  function signInPrompt(){
-    out.innerHTML='<p class="svc-sub">Sign in to draw a spread.</p>';
-    var b=document.createElement('button'); b.className='go'; b.style.marginTop='10px';
-    b.textContent='Sign in with Google';
-    b.addEventListener('click', function(){ if(window.mhAuth) window.mhAuth.signInGoogle(); });
-    out.appendChild(b);
-  }
-
-  function lay(){
-    if(!(window.mhAuth && window.mhAuth.user())){ signInPrompt(); return; }
-    laid=true; busy=false; picks=[];
-    go.textContent='Lay a new spread';
-    var deck=''; for(var i=0;i<FAN;i++) deck+=fcHTML(i);
-    out.innerHTML='<p class="tr-hint" id="tr-hint">Pick '+need()+' card'+(need()>1?'s':'')+' — go with the pull, not the thinking.</p>'
-      + '<div class="tr-fan" id="tr-fan">'+deck+'</div><div id="tr-result"></div>';
-  }
-
-  out.addEventListener('click', function(e){
-    var s=e.target.closest('.tr-fc'); if(!s || busy) return;
-    if(s.classList.contains('is-picked')) return;
-    if(picks.length>=need()) return;
-    s.classList.add('is-picked'); picks.push(+s.getAttribute('data-i'));
-    var left=need()-picks.length, hint=document.getElementById('tr-hint');
-    if(left>0){ hint.textContent='Pick '+left+' more.'; return; }
-    busy=true; hint.textContent='Turning your cards…';
-    reveal();
-  });
-
-  function reveal(){
-    window.mhApiFetch((window.API_BASE||'')+'/api/tarot', {
-      body:{ question:(q.value||'').trim(), spread:spread, picks:picks },
-      onRetry:function(){ var h=document.getElementById('tr-hint'); if(h) h.textContent='Waking the server up — the free tier is slow on the first request…'; }
-    })
-    .then(function(d){
-      var fan=document.getElementById('tr-fan');
-      var pickedEls=[].slice.call(fan.querySelectorAll('.tr-fc.is-picked'));
-      // fade the cards you didn't choose
-      [].forEach.call(fan.querySelectorAll('.tr-fc:not(.is-picked)'), function(x){ x.classList.add('is-gone'); });
-      // flip the chosen ones to their faces, staggered
-      (d.cards||[]).forEach(function(c, k){
-        var el=pickedEls[k]; if(!el) return;
-        var front=el.querySelector('.tr-fc-front');
-        front.innerHTML=GLYPH+'<span class="tr-nm">'+esc(c.name)+'</span>';
-        var img=new Image();
-        img.onload=function(){ front.style.setProperty('--img', "url('"+img.src+"')"); };
-        img.src=CARDS+slug(c.name)+'.png';
-        if(c.orientation==='reversed') el.classList.add('is-rev');
-        setTimeout(function(){ el.classList.add('is-flipped'); }, 250 + k*240);
-      });
-      var legend=(d.cards||[]).map(function(c){
-        return '<div class="tr-leg"><span class="p">'+esc(c.position)+'</span>'
-          + '<b>'+esc(c.name)+'</b>'
-          + (c.orientation==='reversed'?' <span class="r">reversed</span>':'')+'</div>';
-      }).join('');
-      var h=document.getElementById('tr-hint'); if(h) h.remove();
-      setTimeout(function(){
-        document.getElementById('tr-result').innerHTML=
-          '<div class="tr-legend">'+legend+'</div><p class="tr-reading">'+esc(d.reading)+'</p>';
-      }, 250 + (d.cards||[]).length*240);
-      go.textContent='Lay a new spread';
-    })
-    .catch(function(e){
-      busy=false;
-      if(e && e.code==='unauthorized') return signInPrompt();
-      var h=document.getElementById('tr-hint');
-      if(h) h.innerHTML='<span class="err">'+esc((window.MH_ERR&&window.MH_ERR[e.code])||e.message||'Could not draw right now.')+'</span>';
-    });
-  }
-
-  go.addEventListener('click', function(){ if(!busy) lay(); });
-})();
-</script>
-<script>
-/* ---------- Swayamvar: one-vs-many guna milan ---------- */
-(function(){
-  var list=document.getElementById('sw-list'), add=document.getElementById('sw-add'),
-      go=document.getElementById('sw-go'), out=document.getElementById('sw-out'),
-      count=document.getElementById('sw-count');
-  if(!go) return;
-  var MAX=12, n=0;
-  function esc(s){ return String(s==null?'':s).replace(/[&<>]/g,function(m){
-    return {'&':'&amp;','<':'&lt;','>':'&gt;'}[m]; }); }
-
-  var rowSeq=0;
-  function row(){
-    var d=document.createElement('div'); d.className='sw-p';
-    var rid='swp'+(++rowSeq);
-    d.innerHTML='<input class="sw-p-name" type="text" placeholder="Partner name">'
-      + '<button type="button" class="wp-trigger" data-target="'+rid+'-dob" data-kind="date">Date</button><input type="hidden" id="'+rid+'-dob" class="sw-p-dob">'
-      + '<button type="button" class="wp-trigger" data-target="'+rid+'-tob" data-kind="time">Time</button><input type="hidden" id="'+rid+'-tob" class="sw-p-tob">'
-      + '<input class="sw-p-pob" type="text" placeholder="City">'
-      + '<button class="sw-rm" type="button" aria-label="Remove">&times;</button>';
-    d.querySelector('.sw-rm').addEventListener('click', function(){ d.remove(); n--; sync(); });
-    list.appendChild(d); n++; sync(); if(window.mhAttachCities) window.mhAttachCities(d);
-
-    /* per-row "pick a saved person" */
-    if((window.mhPeople||[]).length){
-      var s=document.createElement('select'); s.className='mh-people mh-people-row';
-      function fillOpts(){
-        s.innerHTML='<option value="">Pick a saved person…</option>';
-        window.mhPeople.forEach(function(p,i){ var o=document.createElement('option'); o.value=i; o.textContent=p.name+(p.dob?' · '+p.dob:''); s.appendChild(o); });
-      }
-      fillOpts(); window.addEventListener('mh-people', fillOpts);
-      s.addEventListener('change', function(){
-        var p=window.mhPeople[+s.value]; s.value='';
-        if(!p) return;
-        d.querySelector('.sw-p-name').value=p.name||'';
-        d.querySelector('.sw-p-pob').value=p.place||'';
-        if(window.mhWheelLabel){ window.mhWheelLabel(rid+'-dob', p.dob, true); window.mhWheelLabel(rid+'-tob', p.tob, true); }
-      });
-      d.insertBefore(s, d.firstChild);
-    }
-  }
-  function sync(){
-    count.textContent='('+n+')';
-    add.disabled = n>=MAX;
-    list.querySelectorAll('.sw-rm').forEach(function(b){ b.disabled = n<=1; });
-  }
-  add.addEventListener('click', function(){ if(n<MAX) row(); });
-  row(); row();
-
-  function fill(){
-    var p=window.mhProfile; if(!p) return;
-    if(!document.getElementById('sw-name').value) document.getElementById('sw-name').value=p.name||'';
-    if(!document.getElementById('sw-pob').value)  document.getElementById('sw-pob').value=p.place||'';
-    if(window.mhWheelLabel){
-      if(p.dob) window.mhWheelLabel('sw-dob', p.dob);
-      if(p.tob) window.mhWheelLabel('sw-tob', p.tob);
-    }
-  }
-  fill(); window.addEventListener('mh-profile', fill);
-
-  go.addEventListener('click', function(){
-    var me={ name:document.getElementById('sw-name').value.trim(),
-             dob:document.getElementById('sw-dob').value,
-             tob:document.getElementById('sw-tob').value,
-             place:document.getElementById('sw-pob').value.trim() };
-    var role=(document.querySelector('input[name="sw-role"]:checked')||{}).value||'boy';
-    var cands=[].map.call(list.querySelectorAll('.sw-p'), function(r){
-      return { name:r.querySelector('.sw-p-name').value.trim()||'Candidate',
-               dob:r.querySelector('.sw-p-dob').value,
-               tob:r.querySelector('.sw-p-tob').value,
-               place:r.querySelector('.sw-p-pob').value.trim() };
-    }).filter(function(c){ return c.dob && c.tob && c.place; });
-
-    if(!me.name||!me.dob||!me.tob||!me.place){ out.innerHTML='<p class="err">Fill in your own details first.</p>'; return; }
-    if(!cands.length){ out.innerHTML='<p class="err">Add at least one partner with full details.</p>'; return; }
-
-    go.disabled=true; go.textContent='Matching…';
-    out.innerHTML='<p class="svc-load">Running guna milan for each…</p>';
-    window.mhApiFetch((window.API_BASE||'')+'/api/swayamvar', {
-      body:{ self:me, self_role:role, candidates:cands },
-      onRetry:function(){ out.innerHTML='<p class="svc-load">Running the match — first request is slow on the free tier…</p>'; }
-    })
-    .then(function(d){
-      var rows=(d.results||[]).map(function(r,i){
-        return '<tr'+(r.name===d.best_match?' class="is-best"':'')+'>'
-          + '<td>'+(i+1)+'</td><td>'+esc(r.name)+'</td>'
-          + '<td class="num">'+r.total+' / '+(r.out_of||36)+'</td>'
-          + '<td>'+esc(r.verdict||'')+'</td>'
-          + '<td>'+(r.mangal_dosha?'Mangal dosha':'—')+'</td></tr>';
-      }).join('');
-      var summaryHtml = d.summary
-        ? '<p class="sw-summary">'+esc(d.summary)+'</p>'
-        : (window.mhAuth && window.mhAuth.user()
-            ? ''
-            : '<p class="sw-signin">Sign in and Naksha writes you a full comparison — why the top pick wins, and what the Mangal-dosha notes actually mean.</p>');
-      out.innerHTML='<p class="sw-best">Best match: <b>'+esc(d.best_match||'—')+'</b></p>'
-        + '<div class="tw"><table class="tbl sw-tbl"><thead><tr>'
-        + '<th>#</th><th>Partner</th><th>Score</th><th>Verdict</th><th>Note</th>'
-        + '</tr></thead><tbody>'+rows+'</tbody></table></div>'
-        + summaryHtml;
-    })
-    .catch(function(e){
-      out.innerHTML='<p class="err">'+esc((window.MH_ERR&&window.MH_ERR[e.code])||e.message||'Could not run the comparison.')+'</p>';
-    })
-    .then(function(){ go.disabled=false; go.textContent='Find my best match'; });
-  });
-})();
-</script>
-<script>
 /* ---------- "pick a saved person" dropdowns on every birth form ---------- */
 (function(){
   function mount(containerSel, beforeSel, map){
@@ -2613,7 +2393,6 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     mount('[data-svcp="kundali"] .svc-card', '.field', {name:'#k-nm', place:'#k-pob', dobWheel:'k-dob', tobWheel:'k-tob'});
     mount('[data-svcp="milan"] .pair > div:nth-child(1)', 'h4 + *', {name:'#b-nm', place:'#b-pob', dobWheel:'b-dob', tobWheel:'b-tob'});
     mount('[data-svcp="milan"] .pair > div:nth-child(2)', 'h4 + *', {name:'#g-nm', place:'#g-pob', dobWheel:'g-dob', tobWheel:'g-tob'});
-    mount('.sw-you', '.field', {name:'#sw-name', place:'#sw-pob', dobWheel:'sw-dob', tobWheel:'sw-tob'});
   }
   document.addEventListener('DOMContentLoaded', build);
   window.addEventListener('mh-people', build);
