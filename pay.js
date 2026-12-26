@@ -184,7 +184,7 @@
             var failed = "";
             var rzp = new w.Razorpay({
               key: o.key, order_id: o.razorpay_order_id, amount: o.amount, currency: "INR",
-              name: "Muhurata", description: ({ week: "Weekly", year: "Full year", love: "Love", marriage: "Marriage", career: "Career", money: "Money", match: "Matching" }[plan] || "3 month") + " report for " + d.name + (d.partner ? " and " + d.partner.name : ""),
+              name: "Muhurata", description: ({ week: "Weekly horoscope", year: "Full year horoscope", quarter: "3 months horoscope", love: "Love report", marriage: "Marriage report", career: "Career report", money: "Money report", match: "Matching report" }[plan] || "Report") + " for " + d.name + (d.partner ? " and " + d.partner.name : ""),
               prefill: { name: d.name, contact: d.phone || "" },
               theme: { color: "#f4b52e" },
               handler: function (r) {
