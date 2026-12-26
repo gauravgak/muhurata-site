@@ -646,7 +646,7 @@ button.go:disabled{opacity:.65;cursor:default}
      brown text on a black page. -->
 <script>document.documentElement.setAttribute('data-theme','dark');</script>
 <script src="wizard.js"></script>
-<link rel="stylesheet" href="theme.css?v=20270106">
+<link rel="stylesheet" href="theme.css?v=20270107">
 </head>
 <body>
 <div id="glow-trail"></div>
@@ -1044,6 +1044,7 @@ button.go:disabled{opacity:.65;cursor:default}
 </svg>
     <span>Muhurata</span>
     <a href="#card">Get your reading</a>
+    <a data-my-report hidden target="_blank" rel="noopener">My report</a>
     <a href="/wallpaper.html">₹1 wallpaper</a>
     <a href="/privacy.html">Privacy</a>
     <a href="/terms.html">Terms</a>
@@ -1373,9 +1374,6 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       +       '<label><input type="radio" name="rd-plan" value="career"><span>\ud83d\udcbc Career</span></label>'
       +       '<label><input type="radio" name="rd-plan" value="money"><span>\ud83d\udcb0 Money</span></label>'
       +     '</div><p class="rd-topic-t" aria-live="polite"></p></div>'
-      +   '<div class="rd-phone" hidden><label for="rd-ph">Phone number (optional)</label>'
-      +     '<input id="rd-ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91">'
-      +     '<p class="rd-ph-err" role="alert"></p></div>'
       +   '<div class="rd-rv"></div>'
       +   '<button class="rd-sample" type="button"><span class="rd-sm-p">'+[1,2,3].map(function(i){ return '<img src="sample/small'+i+'.jpg" width="320" height="452" loading="lazy" alt="">'; }).join('')+'</span><span>\ud83d\udc40 See what you get</span></button>'
       +   '<button class="rd-pdf-btn" id="rd-pdf-btn" type="button">'
@@ -1533,23 +1531,8 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       box.querySelector('.rd-sample').addEventListener('click', window.mhSample);
       if(window.mhReviews) window.mhReviews.then(function(r){ box.querySelector('.rd-rv').innerHTML = window.mhReviewsHtml(r, 2); });
 
-      /* no phone on the form? ask here, where there's a reason to give it */
-      var phBox = box.querySelector('.rd-phone'), ph = box.querySelector('#rd-ph'), phErr = box.querySelector('.rd-ph-err');
-      if(!formData.phone){
-        phBox.hidden = false;
-        ph.value = (window.mhProfile && window.mhProfile.phone) || '';
-        ph.addEventListener('input', function(){ phErr.textContent = ''; });
-      }
       pdfBtn.addEventListener('click', function(){
         if(window.mhTrack) window.mhTrack('buy_click', {plan: picked('rd-plan')});
-        if(!phBox.hidden){
-          var v = ph.value.trim();
-          if(v && (v.replace(/\D/g,'').length < 8 || v.length > 20)){
-            phErr.textContent = 'Please check the number, or leave it empty.';
-            ph.focus(); return;
-          }
-          formData.phone = v;
-        }
         window.mhPay.buy(formData, pdfBtn, picked('rd-plan'));
       });
 
@@ -1795,22 +1778,15 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       el.innerHTML='<b>What does this mean for your marriage?</b>'
         + '<p>Get the full matching report for '+esc(boy.name)+' and '+esc(girl.name)+': what is strong between you, what to work on, '
         + 'the good and hard times in the next two years, doshas in simple words, and remedies only if you need them.</p>'
-        + '<label for="mm-ph">Phone number (optional)</label><input id="mm-ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91">'
-        + '<p class="rd-ph-err" role="alert"></p>'
         + '<button class="rd-pdf-btn" type="button"><span>Get our report \u2014 \u20b9'+r.match+'</span></button>'
         + '<p class="rd-promise">\u2714 Your report opens right here in a few minutes. If you don\u2019t get it, you get your money back.</p>'
         + '<p class="rd-pay-note">Pay by UPI, card or netbanking through Razorpay. Closed the page? Open muhurata.com on this phone and your report will be waiting. <a href="#help" data-help>Need help?</a> Both people must be 18 or over.</p>';
       var old=mout.querySelector('.mm-buy'); if(old) old.remove();
       mout.insertBefore(el, mout.querySelector('.koot'));
-      var ph=el.querySelector('input'), err=el.querySelector('.rd-ph-err'), b=el.querySelector('button');
-      ph.value=(window.mhProfile && window.mhProfile.phone) || '';
-      ph.addEventListener('input', function(){ err.textContent=''; });
+      var b=el.querySelector('button');
       b.addEventListener('click', function(){
         if(window.mhTrack) window.mhTrack('buy_click', {plan:'match'});
-        var v=ph.value.trim();
-        if(v && (v.replace(/\D/g,'').length<8 || v.length>20)){
-          err.textContent='Please check the number, or leave it empty.'; ph.focus(); return; }
-        window.mhPay.buy({name:boy.name,dob:boy.dob,tob:boy.tob,place:boy.place,phone:v,partner:girl}, b, 'match');
+        window.mhPay.buy({name:boy.name,dob:boy.dob,tob:boy.tob,place:boy.place,phone:'',partner:girl}, b, 'match');
       });
     }).catch(function(){});
   }
