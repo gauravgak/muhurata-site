@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Your birth sky as a phone wallpaper, ₹1 | Muhurata</title>
+<meta name="description" content="Turn your birth moon, kundli and numbers into a phone wallpaper. Eight designs, seven colours, ₹1 each.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:title" content="Your birth sky, on your phone"><meta property="og:description" content="Eight wallpapers made from your birth date. ₹1 each.">
+<meta property="og:image" content="https://muhurata.com/og-image.png"><meta property="og:url" content="https://muhurata.com/wallpaper">
+<link rel="icon" href="muhurata-lotus.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/rozha.woff2" as="font" type="font/woff2" crossorigin>
+<script src="config.js"></script><script src="auth.js"></script><script src="api.js"></script><script src="track.js"></script><script src="cities.js"></script>
+<style>
+@font-face{font-family:Rozha;src:url(fonts/rozha.woff2) format("woff2");font-display:swap}
+@font-face{font-family:RozhaD;src:url(fonts/rozha-dev.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Hind;font-weight:500;src:url(fonts/hind.woff2) format("woff2");font-display:swap}
+/* The page takes the colours of the wallpaper being made. */
+:root{--bg:#2c1c57;--bg2:#3d2a70;--ink:#ffeedd;--dim:#c9aed6;--a:#ffc46b;--dark:#26124a;--sch:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Hind,system-ui,sans-serif;overflow-x:clip;transition:background .3s}
+a{color:inherit}h1{font:400 clamp(32px,5vw,48px)/1.05 Rozha,Georgia,serif;margin:0 0 6px;text-wrap:balance}
+h2{font:400 21px/1.2 Rozha,Georgia,serif;margin:26px 0 10px}p{margin:0;max-width:52ch}
+input,button{font:inherit;color:inherit;min-height:46px;border-radius:14px;border:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+header{max-width:1080px;margin:auto;padding:16px 20px 0;display:flex;justify-content:space-between;align-items:center}
+header a{text-decoration:none;min-height:44px;display:flex;align-items:center}header a:first-child{font:400 22px Rozha,serif}
+main{max-width:1080px;margin:auto;padding:16px 20px 48px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px 56px;align-items:start}
+.phone{position:sticky;top:20px;width:100%;max-width:320px;margin:8px auto;aspect-ratio:430/932;border-radius:46px;overflow:hidden;box-shadow:0 0 0 8px #15131a,0 26px 50px #0006;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#art{height:100%}.phone svg{display:block;width:100%;height:100%;pointer-events:none}
+.time{position:absolute;inset:8% 0 auto;text-align:center;font:600 15px/1.2 system-ui,sans-serif;pointer-events:none}
+.time b{display:block;font-size:68px;line-height:1;letter-spacing:-2px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pick{padding:8px 4px 6px;background:var(--bg2);border-radius:18px;cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;font-size:14px;line-height:1.2}
+.pick svg{width:62px;height:134px;border-radius:9px;display:block}
+.pick[aria-pressed=true],.sw [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ink)}
+.sw{display:flex;flex-wrap:wrap;gap:10px}
+.sw button{background:var(--bg2);border-radius:99px;padding:0 16px 0 8px;display:flex;align-items:center;gap:9px;cursor:pointer;font-size:15px}
+.sw i{width:30px;height:30px;border-radius:50%;flex:none}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{font-size:14px;display:grid;gap:4px}
+.form input{background:var(--bg2);padding:0 14px;width:100%;font-size:16px;color-scheme:var(--sch);-webkit-appearance:none;appearance:none}
+::placeholder{color:var(--ink);opacity:.62}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;margin-top:10px;width:fit-content}
+.tog input{width:22px;min-height:22px;height:22px;accent-color:var(--a)}
+.go{background:var(--a);color:var(--dark);padding:0 30px;min-height:54px;border-radius:99px;font-size:17px;cursor:pointer;margin-top:14px}
+.go:disabled{opacity:.6;cursor:default}.fine{font-size:14px;margin-top:10px}
+#msg{margin-top:8px;font-size:15px;min-height:1.5em}
+dialog{border:0;border-radius:26px;padding:22px;background:var(--bg2);color:var(--ink);text-align:center;width:min(92vw,360px);max-height:94vh;overflow:auto}
+dialog::backdrop{background:#000b}dialog h2{margin:0 0 4px;font-size:26px}dialog img{width:170px;border-radius:20px;display:block;margin:12px auto}
+dialog .go{width:100%;margin-top:10px}.plain{background:none;box-shadow:inset 0 0 0 2px var(--ink);width:100%;margin-top:10px;border-radius:99px;cursor:pointer;display:grid;place-items:center;text-decoration:none;min-height:48px}
+.link{background:none;text-decoration:underline;cursor:pointer}
+footer{max-width:1080px;margin:auto;padding:0 20px 40px;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px}footer a{min-height:44px;display:flex;align-items:center}
+.mh-ac{position:fixed;z-index:50;display:none;max-height:300px;overflow-y:auto;padding:6px;border-radius:16px;background:var(--bg2);box-shadow:0 0 0 2px var(--ink),0 18px 40px #0006}
+.mh-ac.on{display:block}.mh-ac-i{display:flex;align-items:baseline;gap:8px;padding:11px 12px;border-radius:10px;cursor:pointer}.mh-ac-i.on,.mh-ac-i:hover{background:var(--bg)}.mh-ac-i small{font-size:13px;color:var(--dim)}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}.phone{position:relative;top:0;max-width:236px;border-radius:36px}.time b{font-size:50px}.time{font-size:12px}}
+@media(max-width:480px){.pick svg{width:54px;height:117px}.pick{font-size:13px;border-radius:15px}.grid{gap:8px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><a href="/">Muhurata</a><a href="/#get">Free kundli</a></header>
+<main>
+<div class="phone"><div id="art" role="img" aria-label="Preview of your wallpaper"></div><div class="time" id="clock" aria-hidden="true">Friday 1 January<b>9:41</b></div></div>
+<section>
+<h1>Your birth sky, on your phone</h1><p>Put in your birth details, pick a design, and take it home for ₹1.</p>
+<h2>Whose is it?</h2>
+<div class="form">
+<label>Name<input id="who" maxlength="18" placeholder="Aarav" autocomplete="off"></label>
+<label>City of birth<input id="w-pob" data-place placeholder="Jaipur, Rajasthan" autocomplete="off"></label>
+<label>Birth date<input id="bdate" type="date" min="1930-01-01"></label>
+<label>Birth time<input id="btime" type="time"></label>
+</div>
+<label class="tog"><input type="checkbox" id="words" checked>Show name and birth date</label>
+<h2>Design</h2><div class="grid" id="designs"></div>
+<h2>Colour</h2><div class="sw" id="colours"></div>
+<button class="go" id="buy" type="button">Download for ₹1</button><p id="msg" role="status"></p>
+<p class="fine">The stamp and clock are only on the preview. Yours comes clean, in full phone size.</p>
+</section></main>
+<footer><a href="/">Home</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/?help=1">Need help?</a></footer>
+<dialog id="done"><h2>It’s yours</h2><p id="how"></p><img alt="Your finished wallpaper"><button class="go" id="keep" type="button">Save picture</button><button class="plain" id="share" type="button">Send this page to a friend</button><a class="plain" href="/#get">See what 2027 holds for you</a><button class="link" id="shut" type="button">Close</button></dialog>
+<script src="wall-sky.js"></script><script src="wall-designs.js"></script><script src="wall.js"></script>
+</body></html>

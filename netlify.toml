@@ -14,7 +14,7 @@
     # No build step means inline <script>/<style> can't use nonces, hence
     # 'unsafe-inline'. Everything else is locked down. Tighten script-src
     # with hashes/nonces if a bundler is ever added.
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://checkout.razorpay.com; frame-src https://api.razorpay.com https://checkout.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://muhurata-api.onrender.com https://api.muhurata.com https://*.supabase.co https://formspree.io https://*.razorpay.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://formspree.io"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://checkout.razorpay.com; frame-src https://api.razorpay.com https://checkout.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://muhurata-api.onrender.com https://api.muhurata.com https://*.supabase.co https://formspree.io https://*.razorpay.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://formspree.io"
 
 [[headers]]
   for = "/*.js"
@@ -49,4 +49,9 @@
 [[redirects]]
   from = "/m"
   to = "/m.html"
+  status = 200
+
+[[redirects]]
+  from = "/wallpaper"
+  to = "/wallpaper.html"
   status = 200
