@@ -137,7 +137,7 @@ a { color: var(--brass); }
 .mh-pill.ghost { background: transparent; color: var(--ink); border: 1px solid var(--rule); box-shadow: none; }
 .mh-pill.ghost:hover { border-color: var(--brass); color: var(--brass); }
 
-@media (max-width: 860px) {
+@media (max-width: 1120px) {
   .mh-nav-links, .mh-nav .mh-pill:not(.mh-cta) { display: none; }
   .mh-nav-right { margin-left: auto; gap: 8px; }
   .mh-nav-toggle {
@@ -904,3 +904,14 @@ html[data-mode="wizard"] .rd-promise { color: #2f6b42 !important; }
 .hp-f .rv-n { margin: 6px 0 14px; font-size: 13px; color: #cdbf9f; }
 .mh-paybar .pb-rv { width: auto; height: auto; padding: 9px 16px; font-size: 14px; background: var(--brass); color: #17110a; }
 .mh-paybar .pb-again { font-size: 13px; color: inherit; }
+
+/* ── Buy us a coffee ─────────────────────────────────────────── */
+.mh-coffee { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: center; margin: 8px 20px 34px; font-size: 16px; color: var(--ink); }
+.mh-coffee a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border: 1px solid var(--brass); border-radius: var(--pill); color: var(--ink); font-weight: 600; text-decoration: none; }
+.mh-coffee a:hover { background: color-mix(in srgb, var(--brass) 14%, transparent); }
+.nav-short { display: none; }
+@media (min-width: 1121px) {
+  .nav-long { display: none; } .nav-short { display: inline; }
+  .mh-nav-links a, .mh-nav-right .mh-cta { white-space: nowrap; }
+}
+@media (min-width: 1121px) and (max-width: 1280px) { .mh-nav-links { gap: 0; } .mh-nav-links a { font-size: 14px; padding-left: 8px; padding-right: 8px; } }
