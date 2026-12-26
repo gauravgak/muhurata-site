@@ -920,3 +920,5 @@ html[data-mode="wizard"] .rd-promise { color: #2f6b42 !important; }
 .rd-sample > span { display: block; }
 .rd-sm-p { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
 .rd-sm-p img { width: 100%; height: auto; display: block; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+.rd-tag { justify-self: start; margin-bottom: 3px; padding: 3px 11px; border-radius: var(--pill); background: var(--brass); color: #17110a; font-style: normal; font-weight: 700; font-size: 13px; line-height: 1.4; }
+html[data-mode="wizard"] .rd-tag { color: #fffaf0; }
