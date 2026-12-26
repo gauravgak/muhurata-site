@@ -92,7 +92,7 @@ summary{cursor:pointer;color:var(--ink2);font-size:13px}
   function load(){
     window.mhApiFetch('/api/admin/stats?days='+DAYS).then(function(s){
       return Promise.all([
-        window.mhApiFetch('/api/admin/orders?limit=12').catch(function(){return [];}),
+        window.mhApiFetch('/api/admin/orders?limit=30').catch(function(){return [];}),
         window.mhApiFetch('/api/admin/people?limit=200').catch(function(){return [];})
       ]).then(function(r){ PEOPLE=r[1]||[]; render(s,r[0]); });
     }).catch(function(e){
@@ -225,13 +225,20 @@ summary{cursor:pointer;color:var(--ink2);font-size:13px}
     var refs=s.refs.length?'<table><thead><tr><th>Link</th><th class="n">Visits</th><th class="n">Readings</th><th class="n">Paid</th><th class="n">Revenue</th></tr></thead><tbody>'
       +s.refs.map(function(r){return '<tr><td><code>'+esc(r.ref)+'</code></td><td class="n">'+num(r.visits)+'</td><td class="n">'+num(r.readings)+'</td><td class="n">'+num(r.paid)+'</td><td class="n">'+inr(r.revenue)+'</td></tr>';}).join('')+'</tbody></table>'
       :'<p class="empty">No one has arrived from a shared star card yet.</p>';
-    var recent=(orders&&orders.length)?'<table><thead><tr><th>When</th><th>Name</th><th>Report</th><th></th></tr></thead><tbody>'
+    var API=window.API_BASE||(window.MH_CONFIG&&window.MH_CONFIG.API_BASE)||'';
+    var recent=(orders&&orders.length)?'<div class="scroll"><table class="people"><thead><tr><th>When</th><th>Name</th><th>Report</th><th>Status</th><th>Send it yourself</th></tr></thead><tbody>'
       +orders.map(function(o){
-        var d=new Date(o.paid_at*1000), free=String(o.rzp_order_id||'').indexOf('admin_')===0;
-        return '<tr><td>'+esc(d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}))+'</td>'
+        var free=String(o.rzp_order_id||'').indexOf('admin_')===0;
+        var link=API+'/api/pay/order/'+encodeURIComponent(o.id)+'/report.pdf';
+        var ph=String(o.phone||'').replace(/\D/g,''); if(ph.length===10) ph='91'+ph;
+        var msg='Hi '+String(o.name||'').split(' ')[0]+', this is Muhurata \ud83d\ude4f Your report is ready. You can download it here: '+link;
+        var st=!o.ready?'<span class="tag warn">being written</span>':o.opened_at?'<span class="tag ok">opened</span>':'<span class="tag warn">not opened yet</span>';
+        return '<tr><td>'+esc(when(o.paid_at))+'</td>'
           +'<td>'+esc(o.name)+'</td><td>'+planName(o.plan)+(free?' <span class="tag">free</span>':'')+'</td>'
-          +'<td>'+(o.ready?'<span class="tag ok">delivered</span>':'<span class="tag">writing</span>')+'</td></tr>';
-      }).join('')+'</tbody></table>':'<p class="empty">No paid reports yet.</p>';
+          +'<td>'+st+'</td>'
+          +'<td>'+(o.ready?'<a href="'+esc(link)+'?view=admin" target="_blank" rel="noopener">See PDF</a>'
+            +(ph?' \u00b7 <a href="https://wa.me/'+ph+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">WhatsApp</a>':''):'')+'</td></tr>';
+      }).join('')+'</tbody></table></div><p class="sub" style="margin-top:10px">Orders from before 26 Dec evening say \u201cnot opened yet\u201d even if they were, because we didn\u2019t record it then.</p>':'<p class="empty">No paid reports yet.</p>';
 
     app.innerHTML=
       '<div class="top"><h1>Sales</h1><div class="range">'
