@@ -646,7 +646,7 @@ button.go:disabled{opacity:.65;cursor:default}
      brown text on a black page. -->
 <script>document.documentElement.setAttribute('data-theme','dark');</script>
 <script src="wizard.js"></script>
-<link rel="stylesheet" href="theme.css?v=20270105">
+<link rel="stylesheet" href="theme.css?v=20270106">
 </head>
 <body>
 <div id="glow-trail"></div>
@@ -1359,12 +1359,12 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       /* what this very report answers for them; the list follows the plan they pick */
       + (hook.questions ? '<div class="rd-q"><p class="rd-q-h"></p><ul></ul></div>' : hook.peek ? '<p class="rd-peek-1"><b>'+esc(hook.peek.month)+':</b> '+esc(hook.peek.text)+' <span>\ud83d\udd12 Why, and what to do? It\u2019s in your report.</span></p>' : '')
       +   '<div class="rd-plans" role="radiogroup" aria-label="Choose a report">'
-      +     '<label class="rd-plan"><input type="radio" name="rd-plan" value="quarter" checked>'
+      +     '<label class="rd-plan"><input type="radio" name="rd-plan" value="year" checked>'
+      +       '<span><em class="rd-tag">Most chosen</em><b data-t="year">Your full year</b><small data-d="year">12 months</small>'
+      +       '<small>The detailed one, about twice as long</small></span><strong data-p="year">₹101</strong></label>'
+      +     '<label class="rd-plan"><input type="radio" name="rd-plan" value="quarter">'
       +       '<span><b data-t="quarter">Your next 3 months</b><small data-d="quarter">Starting today</small></span>'
       +       '<strong data-p="quarter">₹51</strong></label>'
-      +     '<label class="rd-plan"><input type="radio" name="rd-plan" value="year">'
-      +       '<span><b data-t="year">Your full year</b><small data-d="year">12 months</small>'
-      +       '<small>The detailed one, about twice as long</small></span><strong data-p="year">₹101</strong></label>'
       +   '</div>'
       +   '<div class="rd-topics" hidden><p>Worried about one thing? Get dates for it. <b data-p="topic">₹121</b></p>'
       +     '<div class="rd-chips">'
@@ -1380,7 +1380,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       +   '<button class="rd-sample" type="button"><span class="rd-sm-p">'+[1,2,3].map(function(i){ return '<img src="sample/small'+i+'.jpg" width="320" height="452" loading="lazy" alt="">'; }).join('')+'</span><span>\ud83d\udc40 See what you get</span></button>'
       +   '<button class="rd-pdf-btn" id="rd-pdf-btn" type="button">'
       +     '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v13m0 0-4-4m4 4 4-4M5 21h14"/></svg>'
-      +     '<span id="rd-pdf-label">Get my report — ₹51</span></button>'
+      +     '<span id="rd-pdf-label">Get my report — ₹101</span></button>'
       +     '<p class="rd-promise">\u2714 Your report opens right here in a few minutes. If you don\u2019t get it, you get your money back.</p>'
       +     '<p class="rd-pay-note">Pay by UPI, card or netbanking through Razorpay. Closed the page? Open muhurata.com on this phone and your report will be waiting. <a href="#help" data-help>Need help?</a> For adults 18 and over.</p>'
       + '</div>'
@@ -1567,7 +1567,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var old = document.getElementById('rd-sticky'); if(old) old.remove();
       var sticky = document.createElement('button');
       sticky.id = 'rd-sticky'; sticky.type = 'button';
-      sticky.innerHTML = '<span>Unlock your full report</span><b id="rd-sticky-price">\u20b951</b>';
+      sticky.innerHTML = '<span>Unlock your full report</span><b id="rd-sticky-price">\u20b9101</b>';
       document.body.appendChild(sticky);
       sticky.addEventListener('click', goPanel);
       var syncPrice = function(){
