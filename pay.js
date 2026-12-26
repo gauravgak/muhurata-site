@@ -113,7 +113,7 @@
             var failed = "";
             var rzp = new w.Razorpay({
               key: o.key, order_id: o.razorpay_order_id, amount: o.amount, currency: "INR",
-              name: "Muhurata", description: (plan === "year" ? "Full year report for " : "3 month report for ") + d.name,
+              name: "Muhurata", description: ({ year: "Full year", love: "Love", career: "Career", money: "Money" }[plan] || "3 month") + " report for " + d.name,
               prefill: { name: d.name, contact: d.phone },
               theme: { color: "#f4b52e" },
               handler: function (r) {

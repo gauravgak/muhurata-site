@@ -642,7 +642,7 @@ button.go:disabled{opacity:.65;cursor:default}
      brown text on a black page. -->
 <script>document.documentElement.setAttribute('data-theme','dark');</script>
 <script src="wizard.js"></script>
-<link rel="stylesheet" href="theme.css?v=20261230">
+<link rel="stylesheet" href="theme.css?v=20261231">
 </head>
 <body>
 <div id="glow-trail"></div>
@@ -1360,6 +1360,12 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       +       '<span><b data-t="year">Your full year</b><small data-d="year">12 months</small>'
       +       '<small>The detailed one, about twice as long</small></span><strong data-p="year">₹101</strong></label>'
       +   '</div>'
+      +   '<div class="rd-topics" hidden><p>Worried about one thing? Get dates for it. <b data-p="topic">₹121</b></p>'
+      +     '<div class="rd-chips">'
+      +       '<label><input type="radio" name="rd-plan" value="love"><span>\u2764\ufe0f Love</span></label>'
+      +       '<label><input type="radio" name="rd-plan" value="career"><span>\ud83d\udcbc Career</span></label>'
+      +       '<label><input type="radio" name="rd-plan" value="money"><span>\ud83d\udcb0 Money</span></label>'
+      +     '</div><p class="rd-topic-t" aria-live="polite"></p></div>'
       +   '<div class="rd-phone" hidden><label for="rd-ph">Your phone number</label>'
       +     '<input id="rd-ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91">'
       +     '<p class="rd-ph-err" role="alert"></p></div>'
@@ -1468,9 +1474,16 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var pdfBtn = box.querySelector('#rd-pdf-btn');
     if(pdfBtn && formData){
       var picked = function(n){ return box.querySelector('input[name="'+n+'"]:checked').value; };
+      var TOPIC = {
+        love: ['love', 'When a new person or marriage talks are likely in the next 12 months, who suits you, the hard times, and the remedies you need, if any.'],
+        career: ['career', 'When a new job, change or raise is likely in the next 12 months, the work that suits you, the hard times, and the remedies you need, if any.'],
+        money: ['money', 'When money or a new deal is likely in the next 12 months, job or business, the hard times, and the remedies you need, if any.']
+      };
+      var priceOf = function(){ var k = picked('rd-plan'); return box.querySelector('[data-p="'+(TOPIC[k] ? 'topic' : k)+'"]').textContent; };
       var label = function(){
-        box.querySelector('#rd-pdf-label').textContent =
-          'Get my report \u2014 ' + box.querySelector('[data-p="'+picked('rd-plan')+'"]').textContent;
+        var t = TOPIC[picked('rd-plan')];
+        box.querySelector('#rd-pdf-label').textContent = (t ? 'My ' + t[0] : 'Get my') + ' report \u2014 ' + priceOf();
+        box.querySelector('.rd-topic-t').textContent = t ? t[1] : '';
       };
       var radios = box.querySelectorAll('input[name="rd-plan"]');
       for(var q=0;q<radios.length;q++) radios[q].addEventListener('change', label);
@@ -1481,7 +1494,11 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           box.querySelector('[data-d="'+p.id+'"]').textContent = p.dates;
           box.querySelector('[data-p="'+p.id+'"]').textContent = '\u20b9' + p.rupees;
         });
-        label();
+        if(r.topics && r.topics.length){      /* only once the server sells them */
+          box.querySelector('[data-p="topic"]').textContent = '\u20b9' + r.topics[0].rupees;
+          box.querySelector('.rd-topics').hidden = false;
+        }
+        label(); if(syncPrice) syncPrice();
       }).catch(function(){});
       /* no phone on the form? ask here, where there's a reason to give it */
       var phBox = box.querySelector('.rd-phone'), ph = box.querySelector('#rd-ph'), phErr = box.querySelector('.rd-ph-err');
@@ -1521,8 +1538,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       document.body.appendChild(sticky);
       sticky.addEventListener('click', goPanel);
       var syncPrice = function(){
-        var p = box.querySelector('[data-p="'+picked('rd-plan')+'"]');
-        var sp = document.getElementById('rd-sticky-price'); if(p && sp) sp.textContent = p.textContent;
+        var sp = document.getElementById('rd-sticky-price'); if(sp) sp.textContent = priceOf();
       };
       for(var s=0;s<radios.length;s++) radios[s].addEventListener('change', syncPrice);
       /* hide the sticky bar once the real panel (or the pay status bar) is on

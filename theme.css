@@ -821,3 +821,17 @@ svg text { font-family: var(--font-body) !important; }
 .deities { background: none !important; border: 0 !important; border-radius: 0 !important; gap: 10px !important; }
 /* leave the corner to the Naksha button so it never covers the buy bar */
 @media (max-width: 860px) { #rd-sticky { right: 78px !important; width: auto !important; max-width: none !important; } }
+
+/* ── One-topic reports ───────────────────────────────────────── */
+.rd-topics { margin: -4px 0 20px; }
+.rd-topics[hidden] { display: none; }
+.done .rd-topics p { margin: 0 0 10px !important; font-size: 15px !important; line-height: 1.5 !important; }
+.rd-topics p b { color: var(--brass); }
+.rd-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rd-chips label { position: relative; cursor: pointer; }
+.rd-chips input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.rd-chips span { display: flex; align-items: center; justify-content: center; min-height: 46px; border: 1px solid var(--rule); border-radius: var(--radius-md); font-weight: 600; font-size: 14.5px; color: var(--ink); }
+.rd-chips input:checked + span { border-color: var(--brass); background: color-mix(in srgb, var(--brass) 14%, transparent); box-shadow: inset 0 0 0 1px var(--brass); }
+.rd-chips input:focus-visible + span { outline: 2px solid var(--brass); outline-offset: 2px; }
+.done .rd-topics .rd-topic-t { margin: 10px 0 0 !important; font-size: 14px !important; }
+.rd-topic-t:empty { display: none; }
