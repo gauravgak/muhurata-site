@@ -79,7 +79,7 @@ summary{cursor:pointer;color:var(--ink2);font-size:13px}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function inr(n){return '\u20b9'+Number(n||0).toLocaleString('en-IN');}
   function num(n){return Number(n||0).toLocaleString('en-IN');}
-  function planName(k){ return {year:'Full year',love:'Love',career:'Career',money:'Money'}[k]||'3 months'; }
+  function planName(k){ return {year:'Full year',love:'Love',career:'Career',money:'Money',match:'Matching'}[k]||'3 months'; }
   function pct(a,b){return b?Math.round(100*a/b)+'%':'\u2013';}
 
   function gate(html){ app.innerHTML='<div class="gate">'+html+'</div>'; }
@@ -216,7 +216,7 @@ summary{cursor:pointer;color:var(--ink2);font-size:13px}
     var t=s.totals, daily=s.daily, today=daily[daily.length-1]||{};
     var fun=funnelHtml(s.funnel), lk=s.leaks||{};
     var nfun=s.naksha_funnel?funnelHtml(s.naksha_funnel):'';
-    var plans=['quarter','year','love','career','money'].map(function(k){
+    var plans=['quarter','year','love','career','money','match'].map(function(k){
       var p=(s.plans||{})[k]||{orders:0,revenue:0};
       return '<div class="tile"><div class="k">'+planName(k)+'</div><div class="v">'+num(p.orders)+'</div><div class="s">'+inr(p.revenue)+' revenue</div></div>';
     }).join('');

@@ -1754,6 +1754,32 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
 
   /* ---- matching ---- */
+  /* the paid report, right under the score. Shown only once the server sells it. */
+  function offerMatch(boy, girl){
+    window.mhApiFetch('/api/pay/plans', {anon:true}).then(function(r){
+      if(!r.match || !window.mhPay) return;
+      var el=document.createElement('div'); el.className='mm-buy';
+      el.innerHTML='<b>What does this mean for your marriage?</b>'
+        + '<p>Get the full matching report for '+esc(boy.name)+' and '+esc(girl.name)+': what is strong between you, what to work on, '
+        + 'the good and hard times in the next two years, doshas in simple words, and remedies only if you need them.</p>'
+        + '<label for="mm-ph">Your phone number</label><input id="mm-ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91">'
+        + '<p class="rd-ph-err" role="alert"></p>'
+        + '<button class="rd-pdf-btn" type="button"><span>Get our report \u2014 \u20b9'+r.match+'</span></button>'
+        + '<p class="rd-pay-note">Pay by UPI, card or netbanking through Razorpay. Your PDF appears here a few minutes after payment. Both people must be 18 or over.</p>';
+      var old=mout.querySelector('.mm-buy'); if(old) old.remove();
+      mout.insertBefore(el, mout.querySelector('.koot'));
+      var ph=el.querySelector('input'), err=el.querySelector('.rd-ph-err'), b=el.querySelector('button');
+      ph.value=(window.mhProfile && window.mhProfile.phone) || '';
+      ph.addEventListener('input', function(){ err.textContent=''; });
+      b.addEventListener('click', function(){
+        if(window.mhTrack) window.mhTrack('buy_click', {plan:'match'});
+        var v=ph.value.trim();
+        if(v.replace(/\D/g,'').length<8 || v.length>20){
+          err.textContent='Please add your phone number, so we can find your report if anything goes wrong.'; ph.focus(); return; }
+        window.mhPay.buy({name:boy.name,dob:boy.dob,tob:boy.tob,place:boy.place,phone:v,partner:girl}, b, 'match');
+      });
+    }).catch(function(){});
+  }
   var mgo=document.getElementById('m-go'), mout=document.getElementById('m-out');
   if(mgo) mgo.addEventListener('click', function(){
     var boy={name:val('b-nm')||'Groom',dob:val('b-dob'),tob:val('b-tob'),place:val('b-pob')};
@@ -1786,6 +1812,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         + '<figure>'+d.charts.boy+'<figcaption>'+esc(d.names.boy)+'</figcaption></figure>'
         + '<figure>'+d.charts.girl+'<figcaption>'+esc(d.names.girl)+'</figcaption></figure></div>'
         + '<p class="caveat">'+esc(d.caveat)+'</p>';
+      offerMatch(boy, girl);
     }, function(msg){ mout.innerHTML='<p class="err">'+esc(msg)+'</p>'; },
        function(){ mgo.disabled=false; mgo.textContent='Match the kundalis'; });
   });

@@ -24,7 +24,7 @@
   /* Once payment is through, take the buy options away — the picker, the
      early button and the sticky bar — so the only thing left is the report. */
   function hideBuyUI() {
-    ["#rd-sticky", ".rd-actions", ".rd-cta-early"].forEach(function (sel) {
+    ["#rd-sticky", ".rd-actions", ".rd-cta-early", ".mm-buy"].forEach(function (sel) {
       var el = document.querySelector(sel);
       if (el) el.style.display = "none";
     });
@@ -98,7 +98,7 @@
     function reset() { btn.disabled = false; label.textContent = was; }
     /* sends the sign-in, so the owner can try test keys on the live site */
     return w.mhApiFetch("/api/pay/order", { body: {
-      name: d.name, dob: d.dob, tob: d.tob, place: d.place, phone: d.phone, plan: plan,
+      name: d.name, dob: d.dob, tob: d.tob, place: d.place, phone: d.phone, plan: plan, partner: d.partner,
       ref: (w.mhRef && w.mhRef.from()) || "" } })
       .then(function (o) {
         // Admin (family) accounts get the report free — no checkout window.
@@ -113,7 +113,7 @@
             var failed = "";
             var rzp = new w.Razorpay({
               key: o.key, order_id: o.razorpay_order_id, amount: o.amount, currency: "INR",
-              name: "Muhurata", description: ({ year: "Full year", love: "Love", career: "Career", money: "Money" }[plan] || "3 month") + " report for " + d.name,
+              name: "Muhurata", description: ({ year: "Full year", love: "Love", career: "Career", money: "Money", match: "Matching" }[plan] || "3 month") + " report for " + d.name + (d.partner ? " and " + d.partner.name : ""),
               prefill: { name: d.name, contact: d.phone },
               theme: { color: "#f4b52e" },
               handler: function (r) {
