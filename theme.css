@@ -943,3 +943,4 @@ html[data-mode="wizard"] .rd-tag { color: #fffaf0; }
 @keyframes pr-turn { to { transform: rotate(1turn); } }
 .pr-box :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .pr-ov, .pr-open { animation: none; } .pr-spin { animation-duration: 4s; } }
+.rd-plan[hidden], .rd-sample[hidden] { display: none !important; }

@@ -646,7 +646,7 @@ button.go:disabled{opacity:.65;cursor:default}
      brown text on a black page. -->
 <script>document.documentElement.setAttribute('data-theme','dark');</script>
 <script src="wizard.js"></script>
-<link rel="stylesheet" href="theme.css?v=20270107">
+<link rel="stylesheet" href="theme.css?v=20270108">
 </head>
 <body>
 <div id="glow-trail"></div>
@@ -1366,6 +1366,9 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       +     '<label class="rd-plan"><input type="radio" name="rd-plan" value="quarter">'
       +       '<span><b data-t="quarter">Your next 3 months</b><small data-d="quarter">Starting today</small></span>'
       +       '<strong data-p="quarter">₹51</strong></label>'
+      +     '<label class="rd-plan rd-week" hidden><input type="radio" name="rd-plan" value="week">'
+      +       '<span><b data-t="week">Your week</b><small data-d="week">Starting today</small><small>Two pages, with easy upay</small></span>'
+      +       '<strong data-p="week">₹10</strong></label>'
       +   '</div>'
       +   '<div class="rd-topics" hidden><p>Worried about one thing? Get dates for it. <b data-p="topic">₹121</b></p>'
       +     '<div class="rd-chips">'
@@ -1500,7 +1503,9 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var label = function(){
         var t = TOPIC[picked('rd-plan')];
         box.querySelector('#rd-pdf-label').textContent = (t ? 'My ' + t[0] : 'Get my') + ' report \u2014 ' + priceOf();
-        box.querySelector('.rd-topic-t').textContent = t ? t[1] : '';
+        var wk = picked('rd-plan') === 'week';
+        box.querySelector('.rd-topic-t').textContent = t ? t[1] : wk ? 'Your good and slow days this week, your best day for love, work and money, family, energy, and easy upay. Two pages.' : '';
+        box.querySelector('.rd-sample').hidden = wk;      /* the sample shows the long report */
         var qb = box.querySelector('.rd-q'), k = picked('rd-plan');
         if(qb){
           var qs = ((window.__mhLastReading||{}).hook||{}).questions || {};
@@ -1521,6 +1526,11 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           box.querySelector('[data-d="'+p.id+'"]').textContent = p.dates;
           box.querySelector('[data-p="'+p.id+'"]').textContent = '\u20b9' + p.rupees;
         });
+        if(r.week){
+          box.querySelector('[data-d="week"]').textContent = r.week.dates;
+          box.querySelector('[data-p="week"]').textContent = '\u20b9' + r.week.rupees;
+          box.querySelector('.rd-week').hidden = false;
+        }
         if(r.topics && r.topics.length){      /* only once the server sells them */
           box.querySelector('[data-p="topic"]').textContent = '\u20b9' + r.topics[0].rupees;
           box.querySelector('.rd-topics').hidden = false;
