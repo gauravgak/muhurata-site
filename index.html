@@ -646,7 +646,7 @@ button.go:disabled{opacity:.65;cursor:default}
      brown text on a black page. -->
 <script>document.documentElement.setAttribute('data-theme','dark');</script>
 <script src="wizard.js"></script>
-<link rel="stylesheet" href="theme.css?v=20270102">
+<link rel="stylesheet" href="theme.css?v=20270103">
 </head>
 <body>
 <div id="glow-trail"></div>
@@ -1367,6 +1367,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       +   '<div class="rd-topics" hidden><p>Worried about one thing? Get dates for it. <b data-p="topic">₹121</b></p>'
       +     '<div class="rd-chips">'
       +       '<label><input type="radio" name="rd-plan" value="love"><span>\u2764\ufe0f Love</span></label>'
+      +       '<label data-marriage hidden><input type="radio" name="rd-plan" value="marriage"><span>\ud83d\udc8d Marriage</span></label>'
       +       '<label><input type="radio" name="rd-plan" value="career"><span>\ud83d\udcbc Career</span></label>'
       +       '<label><input type="radio" name="rd-plan" value="money"><span>\ud83d\udcb0 Money</span></label>'
       +     '</div><p class="rd-topic-t" aria-live="polite"></p></div>'
@@ -1482,7 +1483,8 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(pdfBtn && formData){
       var picked = function(n){ return box.querySelector('input[name="'+n+'"]:checked').value; };
       var TOPIC = {
-        love: ['love', 'When a new person or marriage talks are likely in the next 12 months, who suits you, the hard times, and the remedies you need, if any.'],
+        love: ['love', 'When a new person or a serious step is likely in the next 12 months, who suits you, the hard times, and the remedies you need, if any.'],
+        marriage: ['marriage', 'When you are most likely to get married in the next 5 years, your partner\u2019s nature, business or job, their family, love or arranged, and any delay or dosha.'],
         career: ['career', 'When a new job, change or raise is likely in the next 12 months, the work that suits you, the hard times, and the remedies you need, if any.'],
         money: ['money', 'When money or a new deal is likely in the next 12 months, job or business, the hard times, and the remedies you need, if any.']
       };
@@ -1514,6 +1516,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if(r.topics && r.topics.length){      /* only once the server sells them */
           box.querySelector('[data-p="topic"]').textContent = '\u20b9' + r.topics[0].rupees;
           box.querySelector('.rd-topics').hidden = false;
+          box.querySelector('[data-marriage]').hidden = !r.topics.some(function(t){ return t.id === 'marriage'; });
         }
         label(); if(syncPrice) syncPrice();
       }).catch(function(){});
