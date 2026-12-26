@@ -19,6 +19,7 @@
   function apply(on) {
     if (on) { root.setAttribute("data-mode", "wizard"); fonts(); }
     else root.removeAttribute("data-mode");
+    root.setAttribute("data-theme", on ? "light" : "dark");   // text colours follow the look on screen
     meta(on);
     var bs = d.querySelectorAll(".mh-wand");
     for (var i = 0; i < bs.length; i++) {
@@ -56,7 +57,7 @@
     });
     return b;
   }
-  if (saved()) apply(true);
+  apply(saved());
   d.addEventListener("DOMContentLoaded", function () {
     var right = d.querySelector(".mh-nav-right");
     if (right) right.insertBefore(make(), right.firstChild);

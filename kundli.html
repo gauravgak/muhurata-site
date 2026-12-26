@@ -232,7 +232,7 @@ header *{position:relative;z-index:1}
   background:#17110a;color:var(--brass,#f4b52e);padding:11px 18px;border-radius:999px;white-space:nowrap}
 </style>
 <script src="wizard.js"></script>
-<link rel="stylesheet" href="theme.css?v=20261228">
+<link rel="stylesheet" href="theme.css?v=20261229">
 </head>
 <body>
 <div id="glow-trail"></div>
@@ -278,7 +278,6 @@ header *{position:relative;z-index:1}
   (function(){
     var saved; try{ saved=localStorage.getItem('mh-theme'); }catch(e){}
     if(!saved){ try{ saved=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'; }catch(e){ saved='light'; } }
-    document.documentElement.setAttribute('data-theme',saved);
     $('thm').onclick=function(){
       var n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
       document.documentElement.setAttribute('data-theme',n);
