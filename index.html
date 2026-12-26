@@ -1367,7 +1367,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       +       '<span><b data-t="quarter">Your next 3 months</b><small data-d="quarter">Starting today</small></span>'
       +       '<strong data-p="quarter">₹51</strong></label>'
       +     '<label class="rd-plan rd-week" hidden><input type="radio" name="rd-plan" value="week">'
-      +       '<span><b data-t="week">Your week</b><small data-d="week">Starting today</small><small>Short, with easy upay</small></span>'
+      +       '<span><b data-t="week">Your week</b><small data-d="week">Starting today</small><small>Two pages, with easy upay</small></span>'
       +       '<strong data-p="week">₹10</strong></label>'
       +   '</div>'
       +   '<div class="rd-topics" hidden><p>Worried about one thing? Get dates for it. <b data-p="topic">₹121</b></p>'
@@ -1504,7 +1504,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var t = TOPIC[picked('rd-plan')];
         box.querySelector('#rd-pdf-label').textContent = (t ? 'My ' + t[0] : 'Get my') + ' report \u2014 ' + priceOf();
         var wk = picked('rd-plan') === 'week';
-        box.querySelector('.rd-topic-t').textContent = t ? t[1] : wk ? 'Your good and slow days this week, your best day for love, work and money, and one easy upay. About one and a half pages.' : '';
+        box.querySelector('.rd-topic-t').textContent = t ? t[1] : wk ? 'Your good and slow days this week, your best day for love, work and money, family, energy, and easy upay. Two pages.' : '';
         box.querySelector('.rd-sample').hidden = wk;      /* the sample shows the long report */
         var qb = box.querySelector('.rd-q'), k = picked('rd-plan');
         if(qb){
