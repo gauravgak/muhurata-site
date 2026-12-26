@@ -47,6 +47,8 @@
   // one visit per phone per day
   if (get("mh-visit-day") !== today()) { set("mh-visit-day", today()); send("visit"); }
 
+  var sent = {};
   w.mhTrack = send;
+  w.mhTrackOnce = function (kind, extra) { if (!sent[kind]) { sent[kind] = 1; send(kind, extra); } };   // once per page load
   w.mhRef = { mine: mine, from: from };
 })(window);
