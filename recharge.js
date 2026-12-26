@@ -47,6 +47,7 @@
     var all = btn.parentNode.querySelectorAll("button");
     function lock(on) { for (var i = 0; i < all.length; i++) all[i].disabled = on; }
     lock(true); msg.textContent = "Opening payment\u2026";
+    if (w.mhTrack) w.mhTrack("recharge_click", { plan: pack.id });
     var u = w.mhAuth && w.mhAuth.user && w.mhAuth.user();
     w.mhApiFetch("/api/naksha/recharge", { body: { pack: pack.id, ref: (w.mhRef && w.mhRef.from()) || "" } })
       .then(function (o) {
@@ -62,6 +63,7 @@
               confirm(o.order, r, msg, onDone, 0);
             },
             modal: { ondismiss: function () {
+              if (w.mhTrack) w.mhTrack(failed ? "pay_failed" : "recharge_close", { plan: pack.id });
               lock(false);
               msg.textContent = failed || "";
               if (!failed) w.mhApiFetch("/api/naksha/recharge/" + encodeURIComponent(o.order) + "/verify", { body: {} })
@@ -90,6 +92,7 @@
       + '<span class="nk-r-sub">\u20b910 a question. Your questions never expire.</span>'
       + '<div class="nk-packs"></div><p class="nk-r-msg" role="status"></p>';
     var row = el.querySelector(".nk-packs"), msg = el.querySelector(".nk-r-msg");
+    if (w.mhTrack) w.mhTrack("recharge_seen");
     (packs && packs.length ? packs : PACKS).forEach(function (p) {
       var b = d.createElement("button");
       b.type = "button"; b.className = "nk-pack" + (p.id === "p100" ? " is-pick" : "");

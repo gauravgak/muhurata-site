@@ -1473,6 +1473,16 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     card.classList.add('is-sent');
     var box = card.querySelector('.done');
     box.innerHTML = html;
+    /* count it when the report prices actually scroll into view */
+    (function(){
+      var pl = box.querySelector('.rd-plans');
+      if(!pl || !window.mhTrackOnce) return;
+      if(!('IntersectionObserver' in window)){ mhTrackOnce('plans_seen'); return; }
+      var io = new IntersectionObserver(function(es){
+        if(es[0].isIntersecting){ mhTrackOnce('plans_seen'); io.disconnect(); }
+      }, {threshold: .5});
+      io.observe(pl);
+    })();
 
     /* Naksha's proactive nudge - shown once, only after a REAL chart
        has actually appeared (never on a blank page), and never again
@@ -1601,7 +1611,11 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     card.scrollIntoView({behavior:'smooth', block:'start'});
   }
 
+  /* drop-off counts: started typing, then pressed the button */
+  card.addEventListener('focusin', function(){ if(window.mhTrackOnce) mhTrackOnce('form_start'); });
+  card.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('.wp-trigger') && window.mhTrackOnce) mhTrackOnce('form_start'); });
   btn.addEventListener('click', function(){
+    if(window.mhTrackOnce) mhTrackOnce('form_submit');
     var d = {
       name:  document.getElementById('nm').value.trim(),
       dob:   document.getElementById('dob').value,
@@ -2050,7 +2064,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     panel.style.transform='none';
     panel.style.animation='nk-fade .18s ease both';
   }
-  function open_(){ positionPanel(); panel.classList.add('is-open'); fab.classList.add('is-hidden'); nkLock(); if(window.matchMedia('(hover: hover)').matches) input.focus(); }
+  function open_(){ if(window.mhTrackOnce) mhTrackOnce('naksha_open'); positionPanel(); panel.classList.add('is-open'); fab.classList.add('is-hidden'); nkLock(); if(window.matchMedia('(hover: hover)').matches) input.focus(); }
   function close_(){ panel.classList.remove('is-open'); fab.classList.remove('is-hidden'); nkUnlock(); }
   fab.addEventListener('click', open_);
   closeBtn.addEventListener('click', close_);
@@ -2196,6 +2210,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function send(text){
     text = (text||'').trim();
     if(!text || limitReached) return;
+    if(window.mhTrack) mhTrack('naksha_ask');
 
     /* Naksha now needs a signed-in account — that's what makes the
        "5 free questions a day" limit real (a refresh can't reset it). */

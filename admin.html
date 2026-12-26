@@ -53,6 +53,13 @@ td{padding:8px 6px;border-bottom:1px solid #221d17}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .tag{font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid #3a3226;color:var(--ink2)}
 .tag.ok{border-color:#3d7a52;color:#8fd6a5}
+.tag.warn{border-color:#8a6a1e;color:#f4c35a}
+.leak{margin:0 0 14px;padding:10px 12px;border-radius:10px;background:#2a2114;border:1px solid #5a4417;font-size:13.5px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.people td,table.people th{white-space:nowrap}
+table.people td small{color:var(--ink2)}
+.who{flex-wrap:wrap;margin:0 0 12px}
+#csv{margin-left:auto}
 details{margin-top:10px}
 summary{cursor:pointer;color:var(--ink2);font-size:13px}
 .note{font-size:12.5px;color:var(--ink2);line-height:1.5}
@@ -83,7 +90,10 @@ summary{cursor:pointer;color:var(--ink2);font-size:13px}
 
   function load(){
     window.mhApiFetch('/api/admin/stats?days='+DAYS).then(function(s){
-      return window.mhApiFetch('/api/admin/orders?limit=12').catch(function(){return [];}).then(function(o){ render(s,o); });
+      return Promise.all([
+        window.mhApiFetch('/api/admin/orders?limit=12').catch(function(){return [];}),
+        window.mhApiFetch('/api/admin/people?limit=200').catch(function(){return [];})
+      ]).then(function(r){ PEOPLE=r[1]||[]; render(s,r[0]); });
     }).catch(function(e){
       if(e.code==='unauthorized') needSignIn();
       else if(e.status===403) gate('<h1>Not an admin account</h1><p class="note">This Google account isn\'t in ADMIN_EMAILS on Render. Sign in with your admin email, or add this one there.</p>');
@@ -141,14 +151,70 @@ summary{cursor:pointer;color:var(--ink2);font-size:13px}
     });
   }
 
-  function render(s, orders){
-    var t=s.totals, daily=s.daily, today=daily[daily.length-1]||{};
-    var funMax=Math.max.apply(null, s.funnel.map(function(f){return f.n;}).concat([1]));
-    var fun=s.funnel.map(function(f,i){
-      var prev=i?s.funnel[i-1].n:null, w=Math.max(0.6, 100*f.n/funMax);
+  var PEOPLE=[], WHO='all';
+  function funnelHtml(list){
+    var mx=Math.max.apply(null, list.map(function(f){return f.n;}).concat([1]));
+    return list.map(function(f,i){
+      var prev=i?list[i-1].n:null, w=Math.max(0.6, 100*f.n/mx);
       return '<div class="fun-row"><div class="lb">'+esc(f.step)+(i?'<small>'+pct(f.n,prev)+' of the step before</small>':'')+'</div>'
         +'<div class="fun-bar"><div class="fun-fill" style="width:'+w+'%"></div></div><span class="fun-n">'+num(f.n)+'</span></div>';
     }).join('');
+  }
+  /* the step where the biggest share of people give up */
+  function worstLeak(list){
+    var worst=null;
+    for(var i=1;i<list.length;i++){
+      var a=list[i-1].n, b=list[i].n;
+      if(a>=5){ var keep=b/a; if(!worst||keep<worst.keep) worst={keep:keep,from:list[i-1].step,to:list[i].step,lost:a-b}; }
+    }
+    return worst?'<p class="leak"><b>Biggest leak:</b> '+esc(worst.from)+' \u2192 '+esc(worst.to)+'. Only '+Math.round(100*worst.keep)+'% continue ('+num(worst.lost)+' people lost).</p>':'';
+  }
+  function sunSign(dob){
+    var p=String(dob||'').split('-'), m=+p[1], d=+p[2]; if(!m) return '';
+    var cut=[20,19,21,20,21,21,23,23,23,23,22,22], S=['Capricorn','Aquarius','Pisces','Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn'];
+    return S[d>=cut[m-1]?m:m-1];
+  }
+  function when(ts){ var d=new Date(ts*1000); return d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}); }
+  var STATUS={paid:'<span class="tag ok">paid</span>',checkout:'<span class="tag warn">left at checkout</span>',reading:'<span class="tag">reading only</span>'};
+  function peopleHtml(){
+    var rows=PEOPLE.filter(function(p){ return WHO==='all'||(WHO==='paid'?p.status==='paid':p.status!=='paid'); });
+    var n={all:PEOPLE.length,paid:0,not:0}; PEOPLE.forEach(function(p){ if(p.status==='paid') n.paid++; else n.not++; });
+    var tabs='<div class="range who">'+[['all','All '+n.all],['not','Didn\'t pay '+n.not],['paid','Paid '+n.paid]].map(function(t){
+      return '<button type="button" data-w="'+t[0]+'" class="'+(WHO===t[0]?'on':'')+'">'+t[1]+'</button>';}).join('')
+      +'<button type="button" id="csv">\u2b07 Download spreadsheet</button></div>';
+    if(!rows.length) return tabs+'<p class="empty">No one here yet.</p>';
+    return tabs+'<div class="scroll"><table class="people"><thead><tr><th>When</th><th>Name</th><th>Phone</th><th>Born</th><th>Place</th><th>Sign</th><th>From</th><th>Status</th></tr></thead><tbody>'
+      +rows.map(function(p){
+        var ph=String(p.phone||'').replace(/\D/g,''); if(ph.length===10) ph='91'+ph;
+        return '<tr><td>'+esc(when(p.created_at))+'</td><td>'+esc(p.name||'')+'</td>'
+          +'<td>'+(ph?'<a href="https://wa.me/'+ph+'" target="_blank" rel="noopener">'+esc(p.phone)+'</a>':'')+'</td>'
+          +'<td>'+esc((p.dob||'')+' '+(p.tob||''))+'</td><td>'+esc(p.place||'')+'</td><td>'+esc(sunSign(p.dob))+'</td>'
+          +'<td>'+(p.ref?'<code>'+esc(p.ref)+'</code>':'')+'</td>'
+          +'<td>'+(STATUS[p.status]||'')+(p.status!=='reading'&&p.plan?' <small>'+(p.plan==='year'?'\u20b9101':'\u20b951')+'</small>':'')+'</td></tr>';
+      }).join('')+'</tbody></table></div>';
+  }
+  function downloadCsv(){
+    var cols=['created','name','phone','dob','tob','place','sign','ref','status','plan'];
+    var q=function(v){ v=String(v==null?'':v); if(/^[=+\-@]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; };
+    var lines=[cols.join(',')].concat(PEOPLE.map(function(p){
+      return [new Date(p.created_at*1000+19800000).toISOString().slice(0,16).replace('T',' '),p.name,p.phone,p.dob,p.tob,p.place,sunSign(p.dob),p.ref,p.status,p.plan].map(q).join(',');
+    }));
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv'}));
+    a.download='muhurata-customers-'+new Date().toISOString().slice(0,10)+'.csv';
+    document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
+  }
+  function wirePeople(){
+    var box=document.getElementById('people'); if(!box) return;
+    box.innerHTML=peopleHtml();
+    box.querySelectorAll('[data-w]').forEach(function(b){ b.onclick=function(){ WHO=b.getAttribute('data-w'); wirePeople(); }; });
+    var c=document.getElementById('csv'); if(c) c.onclick=downloadCsv;
+  }
+
+  function render(s, orders){
+    var t=s.totals, daily=s.daily, today=daily[daily.length-1]||{};
+    var fun=funnelHtml(s.funnel), lk=s.leaks||{};
+    var nfun=s.naksha_funnel?funnelHtml(s.naksha_funnel):'';
     var plans=['quarter','year'].map(function(k){
       var p=(s.plans||{})[k]||{orders:0,revenue:0};
       return '<div class="tile"><div class="k">'+(k==='year'?'Full year \u00b7 \u20b9101':'3 months \u00b7 \u20b951')+'</div><div class="v">'+num(p.orders)+'</div><div class="s">'+inr(p.revenue)+' revenue</div></div>';
@@ -171,14 +237,18 @@ summary{cursor:pointer;color:var(--ink2);font-size:13px}
       +[7,30,90].map(function(d){return '<button type="button" data-d="'+d+'" class="'+(d===DAYS?'on':'')+'">'+d+' days</button>';}).join('')
       +'</div><a href="index.html">\u2190 Site</a></div>'
       +'<div class="tiles">'
-      +'<div class="tile"><div class="k">Revenue</div><div class="v">'+inr(t.revenue)+'</div><div class="s">Today '+inr(today.revenue)+'</div></div>'
+      +'<div class="tile"><div class="k">Revenue</div><div class="v">'+inr(t.all_revenue!=null?t.all_revenue:t.revenue)+'</div><div class="s">Reports '+inr(t.revenue)+' \u00b7 Naksha '+inr(t.recharge_revenue||0)+'</div></div>'
       +'<div class="tile"><div class="k">Paid reports</div><div class="v">'+num(t.paid)+'</div><div class="s">Avg '+inr(t.avg_order)+' each</div></div>'
       +'<div class="tile"><div class="k">Free readings</div><div class="v">'+num(t.readings)+'</div><div class="s">Today '+num(today.readings)+'</div></div>'
       +'<div class="tile"><div class="k">Reading \u2192 paid</div><div class="v">'+(t.readings?t.reading_to_paid+'%':'\u2013')+'</div><div class="s">of free readings buy</div></div>'
       +'<div class="tile"><div class="k">Visitors</div><div class="v">'+num(t.visitors)+'</div><div class="s">Today '+num(today.visits)+'</div></div>'
       +'<div class="tile"><div class="k">Cards shared</div><div class="v">'+num(t.star_shares+(t.match_shares||0))+'</div><div class="s">'+num(t.star_shares)+' star \u00b7 '+num(t.match_shares||0)+' match \u00b7 '+num(t.ref_visits)+' visits back</div></div>'
       +'</div>'
-      +'<div class="card"><h2>Where people drop off</h2><p class="sub">'+esc(short(s.from))+' to '+esc(short(s.to))+'</p><div class="fun">'+fun+'</div></div>'
+      +'<div class="card"><h2>Where people drop off</h2><p class="sub">'+esc(short(s.from))+' to '+esc(short(s.to))+'</p>'+worstLeak(s.funnel)+'<div class="fun">'+fun+'</div>'
+      +'<p class="sub" style="margin-top:12px">Closed the payment window without paying: <b>'+num(lk.checkout_closed||0)+'</b> \u00b7 Payment failed: <b>'+num(lk.payment_failed||0)+'</b></p></div>'
+      +'<div class="card"><h2>Customers</h2><p class="sub">Everyone who made a free reading (newest 200). Tap a phone number to open WhatsApp.</p><div id="people"></div></div>'
+      +(nfun?'<div class="card"><h2>Naksha chat</h2><p class="sub">From opening the chat to buying questions</p>'+worstLeak(s.naksha_funnel)+'<div class="fun">'+nfun+'</div>'
+        +'<p class="sub" style="margin-top:12px">'+num(t.recharges||0)+' recharges \u00b7 '+inr(t.recharge_revenue||0)+' \u00b7 closed the payment window: <b>'+num(lk.recharge_closed||0)+'</b></p></div>':'')
       +'<div class="grid2">'
       +'<div class="card"><h2>Free readings per day</h2><p class="sub">Each one is a person who entered their birth details</p>'+columns(daily,'readings',function(v){return num(v);},'Readings')+'</div>'
       +'<div class="card"><h2>Revenue per day</h2><p class="sub">Paid reports only; your free admin reports are not counted</p>'+columns(daily,'revenue',function(v,ax){return ax&&v>=1000?'\u20b9'+(v/1000)+'K':inr(v);},'Revenue')+'</div>'
@@ -193,6 +263,7 @@ summary{cursor:pointer;color:var(--ink2);font-size:13px}
 
     app.querySelectorAll('.range button').forEach(function(b){ b.onclick=function(){ DAYS=+b.getAttribute('data-d'); load(); }; });
     wireTips(daily);
+    wirePeople();
   }
 
   (window.mhAuth && window.mhAuth.ready ? window.mhAuth.ready : Promise.resolve()).then(function(){

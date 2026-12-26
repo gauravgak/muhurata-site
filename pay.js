@@ -126,6 +126,7 @@
                   });
               },
               modal: { ondismiss: function () {
+                if (w.mhTrack) w.mhTrack(failed ? "pay_failed" : "checkout_close", { plan: plan });
                 keep(o); reset(); done(true);
                 if (failed) show(failed); else follow(o, false);
               } }
