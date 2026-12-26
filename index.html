@@ -1361,13 +1361,13 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       + (hook.questions ? '<div class="rd-q"><p class="rd-q-h"></p><ul></ul></div>' : hook.peek ? '<p class="rd-peek-1"><b>'+esc(hook.peek.month)+':</b> '+esc(hook.peek.text)+' <span>\ud83d\udd12 Why, and what to do? It\u2019s in your report.</span></p>' : '')
       +   '<div class="rd-plans" role="radiogroup" aria-label="Choose a report">'
       +     '<label class="rd-plan"><input type="radio" name="rd-plan" value="year" checked>'
-      +       '<span><em class="rd-tag">Most chosen</em><b data-t="year">Your full year</b><small data-d="year">12 months</small>'
+      +       '<span><em class="rd-tag">Most chosen</em><b data-t="year">2027 Full Year Horoscope</b><small data-d="year">12 months</small>'
       +       '<small>The detailed one, about twice as long</small></span><strong data-p="year">₹101</strong></label>'
       +     '<label class="rd-plan"><input type="radio" name="rd-plan" value="quarter">'
-      +       '<span><b data-t="quarter">Your next 3 months</b><small data-d="quarter">Starting today</small></span>'
+      +       '<span><b data-t="quarter">3 Months Horoscope</b><small data-d="quarter">Starting today</small></span>'
       +       '<strong data-p="quarter">₹51</strong></label>'
       +     '<label class="rd-plan rd-week" hidden><input type="radio" name="rd-plan" value="week">'
-      +       '<span><b data-t="week">Your week</b><small data-d="week">Starting today</small><small>Two pages, with easy upay</small></span>'
+      +       '<span><b data-t="week">Weekly Horoscope</b><small data-d="week">Starting today</small><small>Two pages, with easy upay</small></span>'
       +       '<strong data-p="week">₹10</strong></label>'
       +   '</div>'
       +   '<div class="rd-topics" hidden><p>Worried about one thing? Get dates for it. <b data-p="topic">₹121</b></p>'
@@ -1511,7 +1511,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           var qs = ((window.__mhLastReading||{}).hook||{}).questions || {};
           qb.hidden = !!t || !qs[k];
           if(!qb.hidden){
-            qb.querySelector('.rd-q-h').textContent = 'Your chart already shows, for ' + box.querySelector('[data-t="'+k+'"]').textContent.replace(/^Your/, 'your') + ':';
+            qb.querySelector('.rd-q-h').textContent = 'Your chart already shows, for ' + (k === 'year' ? 'your ' + ((/20\d\d/.exec(box.querySelector('[data-t="year"]').textContent)||['next 12 months'])[0]) : 'your next 3 months') + ':';
             qb.querySelector('ul').innerHTML = qs[k].map(function(x){ return '<li><span>'+esc(x)+'</span><i aria-label="in your report"></i></li>'; }).join('');
           }
         }
