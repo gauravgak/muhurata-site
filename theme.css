@@ -950,6 +950,6 @@ html[data-mode="wizard"] .rd-tag { color: #fffaf0; }
   .hero .wheel-hold, .hero .pull, .hero .mh-proof, #card .form-body > h2, #card .form-body > .sub { display: none !important; }
   .hero h1 { font-size: 28px !important; line-height: 1.12; margin: 6px 0 6px !important; }
   .hero .lede { font-size: 15.5px !important; line-height: 1.45; margin: 0 0 12px !important; }
-  #card .form-body { padding-top: 16px !important; }
+  .hero #card { padding-top: 16px !important; }
   body.form-on .nk-fab, body.form-on .nk-tip { visibility: hidden !important; }
 }
