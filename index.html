@@ -635,7 +635,6 @@ button.go:disabled{opacity:.65;cursor:default}
 <script src="help.js" defer></script>
 <script src="reviews.js" defer></script>
 <script src="starcard.js" defer></script>
-<script src="wallpop.js" defer></script>
 <script src="profile.js"></script>
 <script src="people.js"></script>
 <script src="cities.js"></script>
@@ -646,7 +645,7 @@ button.go:disabled{opacity:.65;cursor:default}
      brown text on a black page. -->
 <script>document.documentElement.setAttribute('data-theme','dark');</script>
 <script src="wizard.js"></script>
-<link rel="stylesheet" href="theme.css?v=20270108">
+<link rel="stylesheet" href="theme.css?v=20270109">
 </head>
 <body>
 <div id="glow-trail"></div>
@@ -768,7 +767,7 @@ button.go:disabled{opacity:.65;cursor:default}
       <div>
         <p class="pull">★ Free chart · Remedy · Exact day</p>
         <h1>Your chart's been hiding something.</h1>
-        <p class="lede">Enter your birth details. See what your chart says about you, and a first look at your year ahead. Free, in about a minute.</p>
+        <p class="lede">Free kundli and a first look at your year ahead. Takes about a minute.</p>
         <div class="mh-proof" id="mh-proof"><span class="dot"></span> Free &nbsp;·&nbsp; No sign-up &nbsp;·&nbsp; <b>Naksha</b> is online now</div>
 
         <div class="card" id="card">
@@ -777,13 +776,13 @@ button.go:disabled{opacity:.65;cursor:default}
             <p class="sub">Free chart and a short reading. Takes a minute.</p>
             <div class="field">
               <label for="nm">Full name</label>
-              <input id="nm" type="text" autocomplete="name" placeholder="As on your records">
+              <input id="nm" type="text" autocomplete="name" placeholder="Your name">
             </div>
             <div class="field two">
               <div><label for="dob-trig">Date of Birth</label><button type="button" class="wp-trigger" id="dob-trig" data-target="dob" data-kind="date">Pick a date</button><input type="hidden" id="dob"></div>
               <div><label for="tob-trig">Time of Birth</label><button type="button" class="wp-trigger" id="tob-trig" data-target="tob" data-kind="time">Pick a time</button><input type="hidden" id="tob"></div>
             </div>
-            <p class="hint">Time matters more than anything else here. Check your birth certificate if you can.</p>
+            <p class="hint">Not sure of the exact time? Put the closest you know.</p>
             <div class="field">
               <label for="pob">Place of birth</label>
               <div class="ac-wrap"><input id="pob" type="text" placeholder="City or town, and state"><div class="ac-list" id="pob-ac"></div></div>
@@ -793,8 +792,8 @@ button.go:disabled{opacity:.65;cursor:default}
               <input id="wa" type="tel" inputmode="numeric" placeholder="+91">
             </div>
             <input type="text" id="hp" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0">
-            <button class="go" id="go" type="button">Get my reading</button>
-            <p class="fine">No calls. No per-minute billing.</p>
+            <button class="go" id="go" type="button">Get my free reading</button>
+            <p class="fine">Free. No sign-up. We won't call you.</p>
           </div>
           <div class="done" role="status" aria-live="polite">
             <h2>Details received</h2>
@@ -1607,6 +1606,15 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     card.scrollIntoView({behavior:'smooth', block:'start'});
   }
 
+  /* phones: keep the chat bubble off the form until it has been sent */
+  if('IntersectionObserver' in window){
+    var formSeen = false, bubble = function(){
+      document.body.classList.toggle('form-on', formSeen && !card.classList.contains('is-sent'));
+    };
+    new IntersectionObserver(function(es){ formSeen = es[es.length-1].isIntersecting; bubble(); }).observe(card);
+    if(window.MutationObserver) new MutationObserver(bubble).observe(card, {attributes:true, attributeFilter:['class']});
+  }
+
   /* drop-off counts: started typing, then pressed the button */
   card.addEventListener('focusin', function(){ if(window.mhTrackOnce) mhTrackOnce('form_start'); });
   card.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('.wp-trigger') && window.mhTrackOnce) mhTrackOnce('form_start'); });
@@ -1667,7 +1675,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       doneBox.appendChild(box);
       card.classList.add('is-sent');
       card.scrollIntoView({behavior:'smooth', block:'start'});
-      btn.disabled=false; btn.textContent='Get my reading';
+      btn.disabled=false; btn.textContent='Get my free reading';
     }
 
     function attempt(){
@@ -1679,7 +1687,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         return new Promise(function(res){ setTimeout(res, 5000); }).then(fetchReading);
       })
         .then(function(reading){
-          btn.disabled=false; btn.textContent='Get my reading';
+          btn.disabled=false; btn.textContent='Get my free reading';
           try{
             var r = reading.reading || {};
             window.__mhPageContext = {
@@ -1699,7 +1707,7 @@ var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           done(renderReading(reading), d);
         })
         .catch(function(){
-          btn.disabled=false; btn.textContent='Get my reading';
+          btn.disabled=false; btn.textContent='Get my free reading';
           showRetry();
         });
     }

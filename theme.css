@@ -944,3 +944,12 @@ html[data-mode="wizard"] .rd-tag { color: #fffaf0; }
 .pr-box :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .pr-ov, .pr-open { animation: none; } .pr-spin { animation-duration: 4s; } }
 .rd-plan[hidden], .rd-sample[hidden] { display: none !important; }
+
+/* Phones: the form is the first screen. No wheel, badge or intro above it. */
+@media (max-width: 860px) {
+  .hero .wheel-hold, .hero .pull, .hero .mh-proof, #card .form-body > h2, #card .form-body > .sub { display: none !important; }
+  .hero h1 { font-size: 28px !important; line-height: 1.12; margin: 6px 0 6px !important; }
+  .hero .lede { font-size: 15.5px !important; line-height: 1.45; margin: 0 0 12px !important; }
+  #card .form-body { padding-top: 16px !important; }
+  body.form-on .nk-fab, body.form-on .nk-tip { visibility: hidden !important; }
+}
